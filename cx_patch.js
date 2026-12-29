@@ -1,0 +1,180 @@
+/* ===================== 커넥티비티 대응 v4 시나리오 (Connectivity 프로토타입 전용) ===================== */
+(function(){
+const css=`
+.device.cx-and{border-radius:46px}.device.cx-and .screen{border-radius:36px}
+.device.cx-and .island{width:16px;height:16px;top:14px;border-radius:50%}
+@media (min-width:760px){.demo-panel{width:300px!important;max-height:836px;overflow:auto}}
+.cx-seg{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin:10px 0 4px}
+.cx-seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--sub);cursor:pointer}
+.cx-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:12.5px}
+.cx-row b{font-size:12.5px}.cx-row small{display:block;color:var(--sub);font-size:11px;line-height:15px}
+.cx-tg{width:40px;height:24px;border-radius:12px;background:#D5D9DF;position:relative;flex:none;cursor:pointer;transition:.15s}
+.cx-tg:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.cx-tg.on{background:var(--orange)}.cx-tg.on:after{left:19px}
+.cx-log{margin-top:8px;max-height:180px;overflow:auto;background:var(--bg2);border-radius:10px;padding:8px 10px;font-size:11px;color:var(--sub);line-height:17px}
+.cx-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.cx-btns button{border:1px solid #CDD2D9;background:#fff;border-radius:9px;padding:8px 4px;font-size:12px;font-weight:700;cursor:pointer}
+.cx-banner{position:absolute;left:8px;right:8px;background:#1F2329;color:#fff;border-radius:16px;padding:10px 10px 10px 12px;display:flex;align-items:center;gap:10px;z-index:50;animation:up .3s}
+.cx-banner .bi{width:36px;height:36px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}
+.cx-banner .bb{background:var(--orange);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;flex:none;cursor:pointer}
+.cx-mini{width:176px;height:300px;border-radius:24px;border:6px solid #1F2329;background:#F7F8FA;margin:0 auto;position:relative;overflow:hidden;cursor:pointer}
+.cx-ring{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid var(--orange);animation:cxp 1s ease-in-out infinite;pointer-events:none}
+@keyframes cxp{50%{transform:scale(1.15);opacity:.6}}
+.cx-dots{display:flex;justify-content:center;gap:5px;margin-top:14px}.cx-dots i{width:6px;height:6px;border-radius:3px;background:#D1D6DB;transition:all .3s}.cx-dots i.on{width:16px;background:var(--orange)}
+.cx-sheet{text-align:center;padding:4px 20px 6px}
+.cx-sheet h3{font-size:17px!important;padding:0!important;margin:0}
+.cx-ic{width:44px;height:44px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:19px}
+.cx-fake{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column}
+.screen:has(#layer .sheetbox) .toast{bottom:auto;top:64px}
+.cx-note{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11px;color:#B0B8C1}
+`;
+document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
+
+const cx=st.cx={os:'ios',paused:false,pending:null,base:1,timers:[],log:[],guideT:null,step:0,
+ ios:{carplay:true,shortcut:false},and:{aa:true,perm:false,device:'galaxy',action:true}};
+const AA='안드로이드 오토';
+const isIOS=()=>cx.os==='ios';
+const later=(f,ms)=>{const t=setTimeout(f,ms);cx.timers.push(t);return t};
+const clearT=()=>{cx.timers.forEach(clearTimeout);cx.timers=[]};
+function cxlog(m){const d=new Date();cx.log.unshift(`${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}  ${m}`);cx.log=cx.log.slice(0,40);cxPanel()}
+const BB=['live','fw','setPage','player','fullscreen','viewer','gbBbPick','gbBbTime','cxGuide','cxSc','cxAs'];
+const isBB=id=>!!id&&(/^bb/.test(id)||BB.includes(id));
+
+/* ---------- 등록 단계: BLE만 ---------- */
+const _r5=S.reg5.render;S.reg5.render=p=>_r5(p).replace('>Wi-Fi 연결<','>블루투스(BLE) 연결<');
+const _rf=S.regFail.render;S.regFail.render=p=>_rf(p).replace('무선 CarPlay가 연결돼 있나요?','휴대폰 블루투스가 켜져 있나요?').replace('CarPlay 연결을 해제해 주세요','설정에서 블루투스를 켜 주세요');
+
+/* ---------- 레이어(시트) ---------- */
+function layerSheet(inner,dimClose){$('#layer').innerHTML=`<div class="dim sheet" ${dimClose?'data-cxdim':''}><div class="sheetbox" onclick="event.stopPropagation()"><div class="grab"></div><div class="cx-sheet">${inner}</div></div></div>`;
+ const d=$('[data-cxdim]');if(d)d.onclick=()=>{clearT();$('#layer').innerHTML='';cxlog('취소 → 진입 전 화면 유지')}}
+const spinSheet=(t,d)=>layerSheet(`<h3>${t}</h3><div style="margin:20px 0 12px"><span class="spin lg"></span></div><div class="small muted">${d}</div>`);
+function restoreBase(){if(stack.length>cx.base){stack=stack.slice(0,cx.base);render('fade')}}
+
+/* ---------- Wi-Fi 연결 (v4) ---------- */
+wifiThen=function(fn){
+ if(st.mode==='away'){toast('블랙박스가 주변에 없어요 · 차량 가까이에서 다시 시도해 주세요');return}
+ if(st.wifi){fn();return}
+ clearT();cx.pending=fn;cx.base=stack.length;
+ spinSheet('블랙박스와 연결하고 있어요','잠시만 기다려 주세요.');cxlog(`Wi-Fi 기능 진입 → ${isIOS()?'CP1':'AP1'} 연결 중`);
+ isIOS()?iosTry(0):andTry();
+};
+function iosTry(n){const s=cx.ios;later(()=>{
+ if(!s.carplay){success();return}
+ if(s.shortcut){cx.paused=true;cxlog('단축어 자동 실행 → 블루투스 끔 · CarPlay 일시 해제');success();return}
+ if(n===0){cxlog('Wi-Fi 연결 후 곧 끊김(1회) → 안내 없이 조용히 재시도');iosTry(1);return}
+ cxlog('Wi-Fi 연결 후 곧 끊김(2회 연속) → CP2');showGuide()},1400)}
+function andTry(){const s=cx.and;later(()=>{
+ if(s.perm&&s.aa){cxlog('권한 있음 · 안드로이드 오토 알림 감지 → AP3');ap3();return}
+ if(!s.aa){success();return}
+ cxlog('권한 없음 → Wi-Fi 연결 시도');
+ later(()=>{cxlog('Wi-Fi 연결 후 곧 끊김(1회) → 조용히 재시도');
+  later(()=>{cxlog('Wi-Fi 연결 후 곧 끊김(2회 연속)');
+   if(s.device==='galaxy'){cxlog('지원 기종 → AP2');showGuide()}else{cxlog('지원하지 않는 기종 → AP3-1');ap31()}},1200)},1000)},900)}
+function success(){$('#layer').innerHTML='';st.wifi=true;restoreBase();drawDemo();toast('블랙박스 Wi-Fi에 연결했어요');
+ cxlog('Wi-Fi 연결 성공'+(cx.paused?(isIOS()?' · CarPlay 일시 해제 배너':' · 안드로이드 오토 해제 상태'):''));const f=cx.pending;cx.pending=null;f&&f()}
+function ap3(toastMsg){layerSheet(`<div class="cx-ic">⛓</div><h3>${AA}가 연결되어 있어요</h3><div class="small muted" style="margin-top:8px;line-height:20px">잠시 해제하고 블랙박스와 연결해요.<br>연결을 끝내면 다시 연결돼요.</div><button class="btn btn-primary" id="cxRel" style="margin-top:20px">${AA} 연결 해제</button><p class="small muted" id="cxCan" style="margin-top:14px;text-decoration:underline;cursor:pointer">취소</p>`,true);
+ if(toastMsg)toast(toastMsg);
+ $('#cxCan').onclick=()=>{clearT();$('#layer').innerHTML='';cxlog('취소 → 진입 전 화면 유지')};
+ $('#cxRel').onclick=()=>{const s=cx.and;spinSheet(AA+'를 해제하고 있어요','해제되면 블랙박스와 연결해요.');cxlog("'연결 해제' → 알림 액션 실행(PendingIntent.send)");
+  later(()=>{if(s.device==='galaxy'&&s.action){cx.paused=true;cxlog('안드로이드 오토 해제 확인');success()}
+   else{cxlog(s.device!=='galaxy'?'해제 후 다시 자동 연결됨(지원하지 않는 기종) → AP3-1':"알림에 '연결 해제' 버튼 없음 → AP3-1");ap31()}},1300)}}
+function ap31(){modal({title:'알림창에서 직접 해제해 주세요',body:`<div style="text-align:center;line-height:20px">화면 위쪽을 아래로 내려<br>${AA} 알림의 [연결 해제]를 눌러 주세요.</div><div style="margin-top:12px;background:#F5F6F8;border-radius:12px;padding:12px 14px;text-align:left"><div style="display:flex;gap:10px;align-items:center"><span style="width:28px;height:28px;border-radius:8px;background:#1F2329;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">▲</span><div><b style="font-size:13px">Android Auto</b><div class="small muted">차량에 연결됨</div></div></div><div style="text-align:right;margin-top:8px"><span style="display:inline-block;border:1.5px solid var(--orange);color:var(--orange);border-radius:8px;padding:4px 12px;font-size:12.5px;font-weight:700">연결 해제</span></div></div><div class="small muted" style="text-align:center;margin-top:10px">해제한 뒤 앱으로 돌아와 '다시 시도'를 눌러 주세요.</div>`,cancel:'취소',ok:'다시 시도',
+ onCancel:()=>{clearT();cxlog('취소 → 진입 전 화면 유지')},
+ onOk:()=>{setTimeout(()=>{spinSheet('다시 연결하고 있어요','잠시만 기다려 주세요.');cxlog("AP3-1 '다시 시도' → 알림 재확인(직접 해제했다고 가정)");later(()=>{cx.paused=true;success()},1300)},0)}})}
+
+/* ---------- CP2 / AP2 전체 화면 가이드 ---------- */
+function steps(){return isIOS()?["1. 공유 화면에서 보라색 '단축어'를 눌러요","2. 맨 아래 '단축어 추가'를 눌러요","3. 왼쪽 위 '◀ FINE Alaseo'를 눌러 돌아와요"]:["1. 목록에서 'FINE Alaseo'를 눌러요","2. '알림 접근 허용'을 켜고 '허용'을 눌러요"]}
+function mock(n){if(isIOS()){
+ if(n===0)return `<div style="padding:14px 10px"><div style="height:8px;width:60%;background:#E5E8EB;border-radius:4px"></div><div style="height:8px;width:40%;background:#EDEFF1;border-radius:4px;margin-top:8px"></div></div><div style="position:absolute;left:6px;right:6px;bottom:8px;background:#fff;border-radius:14px;padding:10px 8px"><div style="font-size:9px;font-weight:700;margin-bottom:8px">FineVuCarplay · 단축어</div><div style="display:flex;justify-content:space-between">${[['#3E7BFA','AirDrop'],['#7B61FF','단축어'],['#34C759','메시지'],['#3E7BFA','Mail']].map(([c,t])=>`<div style="text-align:center;font-size:7.5px"><div style="width:26px;height:26px;border-radius:8px;background:${c};margin:0 auto 3px"></div>${t}</div>`).join('')}</div></div><div class="cx-ring" style="left:52px;bottom:28px"></div>`;
+ if(n===1)return `<div style="display:flex;justify-content:space-between;font-size:8px;color:#3E7BFA;padding:10px">취소<span>리포트</span></div><div style="text-align:center;font-weight:800;font-size:12px">FineVuCarplay</div><div style="width:54px;height:40px;border-radius:10px;background:#5B7CFA;margin:14px auto"></div><div style="margin:0 12px;height:6px;background:#E5E8EB;border-radius:3px"></div><div style="margin:6px 12px;height:6px;width:60%;background:#EDEFF1;border-radius:3px"></div><div style="position:absolute;left:10px;right:10px;bottom:14px;height:28px;border-radius:9px;background:#3E7BFA;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center">단축어 추가</div><div class="cx-ring" style="left:64px;bottom:11px;width:36px;height:36px"></div>`;
+ return `<div style="font-size:8.5px;color:#3E7BFA;padding:10px 8px;font-weight:700">◀ FINE Alaseo</div><div style="font-weight:800;font-size:13px;padding:0 10px">나의 단축어</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px"><div style="height:56px;border-radius:10px;background:#5B7CFA;color:#fff;font-size:8.5px;font-weight:700;padding:6px">FineVuCarplay</div><div style="height:56px;border-radius:10px;background:#E5E8EB"></div></div><div class="cx-ring" style="left:4px;top:2px;width:56px;height:24px;border-radius:12px"></div>`}
+ if(n===0)return `<div style="padding:12px 10px;font-size:11px;font-weight:800">←  알림 접근</div><div style="font-size:7.5px;color:#6B7684;padding:0 10px 6px">알림을 읽을 수 있는 앱</div><div style="margin:0 6px;background:#fff;border-radius:10px;padding:4px">${[['#3E7BFA','Android Auto'],['#FFD400','카카오톡'],['#F28300','FINE Alaseo',1],['#5E5E5E','Galaxy Wearable'],['#34C759','메시지']].map(([c,t,h])=>`<div style="display:flex;align-items:center;gap:6px;padding:6px;border-radius:7px;${h?'background:#FFF4E6;outline:1.5px solid #F28300':''}"><span style="width:15px;height:15px;border-radius:4px;background:${c}"></span><span style="flex:1;font-size:8.5px;${h?'font-weight:700':''}">${t}</span><span style="width:20px;height:11px;border-radius:6px;background:#D1D6DB"></span></div>`).join('')}</div>`;
+ return `<div style="padding:12px 10px;font-size:11px;font-weight:800">←  FINE Alaseo</div><div style="margin:0 6px;background:#fff;border-radius:10px;padding:8px;display:flex;align-items:center;outline:1.5px solid #F28300"><span style="flex:1;font-size:9px;font-weight:700">알림 접근 허용</span><span style="width:22px;height:12px;border-radius:6px;background:#3E7BFA;position:relative"><span style="position:absolute;right:1px;top:1px;width:10px;height:10px;border-radius:50%;background:#fff"></span></span></div><div style="position:absolute;left:8px;right:8px;bottom:12px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.12)"><div style="font-size:8.5px;font-weight:700">FINE Alaseo에서 알림에 액세스하도록 허용할까요?</div><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;font-size:8.5px"><span style="color:#6B7684">허용 안함</span><span style="color:#3E7BFA;font-weight:700;outline:1.5px solid #F28300;border-radius:6px;padding:1px 6px">허용</span></div></div>`}
+function drawStep(el){const st2=steps(),n=cx.step%st2.length;const m=el.querySelector('#cxMock');if(!m)return;m.innerHTML=mock(n);
+ el.querySelector('#cxDots').innerHTML=st2.map((_,i)=>`<i class="${i===n?'on':''}"></i>`).join('');el.querySelector('#cxCap').textContent=st2[n];
+ el.querySelector('#cxHint').textContent=cx.guideT?'예시를 누르면 멈춰요':'멈춤 · 다시 누르면 재생'}
+function startAnim(el){stopAnim();cx.guideT=setInterval(()=>{if(cur().id!=='cxGuide'){stopAnim();return}cx.step++;drawStep(el)},2000)}
+function stopAnim(){if(cx.guideT)clearInterval(cx.guideT);cx.guideT=null}
+function showGuide(){$('#layer').innerHTML='';cx.step=0;go('cxGuide')}
+S.cxGuide={cls:'white',render:()=>{const ios=isIOS();return hdr('블랙박스 연결',{noBack:true,right:`<button id="cxX" style="font-size:22px;padding:0 4px" aria-label="닫기">✕</button>`})+
+ `<div class="body pad"><h2 style="font-size:23px;font-weight:900;line-height:33px">${ios?'단축어를 추가하면':'알림 접근을 허용하면'}<br>블랙박스와 연결돼요</h2>
+ <p class="small muted" style="line-height:19px;margin-top:8px">${ios?'CarPlay가 블랙박스 연결을 방해하고 있을 수 있어요.<br>한 번만 추가하면 다음부턴 자동으로 연결돼요.':AA+'가 연결을 방해하고 있을 수 있어요.<br>한 번만 허용하면 다음부턴 앱에서 바로 해제할 수 있어요.'}</p>
+ ${ios?'':`<div style="margin-top:10px;background:#FFF4E6;color:var(--orange);border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700">현재는 갤럭시와 일부 기종에서만 지원해요.</div>`}
+ <div style="margin-top:${ios?22:14}px"><div class="cx-mini" id="cxMock"></div></div><div class="cx-dots" id="cxDots"></div>
+ <div id="cxCap" style="text-align:center;font-weight:700;font-size:14px;margin-top:10px"></div><div id="cxHint" style="text-align:center;font-size:11px;color:#B0B8C1;margin-top:4px"></div></div>`+
+ `<div class="fixb" style="flex-direction:column;gap:6px"><p id="cxRetry" style="text-align:center;font-size:14px;color:var(--sub);text-decoration:underline;cursor:pointer;padding:4px">다시 시도</p><button class="btn btn-primary" id="cxGo">${ios?'단축어 추가하기':'알림 접근 허용하기'}</button></div>`},
+ mount(el){drawStep(el);startAnim(el);drawStep(el);
+  el.querySelector('#cxMock').onclick=()=>{if(cx.guideT)stopAnim();else{cx.step++;startAnim(el)}drawStep(el)};
+  el.querySelector('#cxX').onclick=()=>{stopAnim();clearT();cx.pending=null;cxlog('닫기(✕) → 진입 전 화면');stack=stack.slice(0,cx.base);render('fade')};
+  el.querySelector('#cxRetry').onclick=()=>{stopAnim();const f=cx.pending;stack=stack.slice(0,cx.base);render('fade');cxlog("'다시 시도' → 다시 연결");wifiThen(f)};
+  el.querySelector('#cxGo').onclick=()=>{stopAnim();if(isIOS()){cx.scAdded=false;go('cxSc')}else{cx.asPage='list';cx.asDialog=false;go('cxAs')}}}};
+/* 시연용 iOS 단축어 앱 */
+S.cxSc={cls:'white',render:()=>`<div class="cx-fake"><div style="height:54px"></div><div style="padding:0 18px;font-size:14px;color:#3E7BFA;font-weight:700;cursor:pointer" id="cxBack">◀ FINE Alaseo</div>${cx.scAdded?
+ `<div style="padding:14px 20px"><div style="font-size:30px;font-weight:800">나의 단축어</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><div style="height:100px;border-radius:16px;background:#5B7CFA;color:#fff;padding:12px;font-weight:700">FineVuCarplay<div style="font-size:11px;font-weight:400;margin-top:4px;opacity:.85">방금 추가됨</div></div><div style="height:100px;border-radius:16px;background:#F2F4F6"></div></div><div style="margin-top:20px;background:#EEF2FF;color:#3E7BFA;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700">왼쪽 위 '◀ FINE Alaseo'를 눌러 앱으로 돌아가세요</div></div>`:
+ `<div style="display:flex;justify-content:space-between;padding:12px 20px;color:#3E7BFA;font-size:15px"><span id="cxScCancel" style="cursor:pointer">취소</span><span>리포트</span></div><div style="text-align:center;font-size:24px;font-weight:800;margin-top:6px">FineVuCarplay</div><div style="width:120px;height:90px;border-radius:20px;background:#5B7CFA;margin:24px auto"></div><div style="padding:0 24px;color:#6B7684;font-size:13.5px;line-height:21px">이 단축어에 관하여<br>블랙박스 Wi-Fi에 연결할 때 블루투스를 잠시 끄고, 연결을 마치면 다시 켭니다.</div><div style="position:absolute;left:20px;right:20px;bottom:56px"><button class="btn" style="background:#3E7BFA;color:#fff" id="cxScAdd">단축어 추가</button></div>`}
+ <div class="cx-note">시연용 iOS 단축어 앱 화면</div></div>`,
+ mount(el){const b=el.querySelector('#cxBack');b.onclick=scReturn;const c=el.querySelector('#cxScCancel');if(c)c.onclick=scReturn;
+  const a=el.querySelector('#cxScAdd');if(a)a.onclick=()=>{cx.scAdded=true;cxlog('단축어 앱: 단축어 추가');render('fade')}}};
+function scReturn(){if(cx.scAdded){cx.ios.shortcut=true;restoreBase();spinSheet('다시 연결하고 있어요','CarPlay를 잠시 끄고 블랙박스와 연결해요.');toast('단축어가 추가됐어요');cxlog('앱 복귀 · 단축어 추가 확인 → CP3 자동 재연결');
+  later(()=>{cx.paused=true;cxlog('단축어 실행 → CarPlay 일시 해제');success()},1600)}
+ else{cxlog('앱 복귀 · 단축어 추가 안 됨 → CP2 다시');stack.pop();render('fade')}}
+/* 시연용 Android 알림 접근 설정 */
+S.cxAs={cls:'white',render:()=>{const on=cx.and.perm;let b;
+ if(cx.asPage==='list')b=`<div style="display:flex;align-items:center;gap:12px;padding:6px 16px 4px;font-size:20px;font-weight:700"><span id="cxAsBack" style="cursor:pointer">←</span>알림 접근</div><div style="padding:0 20px;color:#6B7684;font-size:13px">알림을 읽을 수 있는 앱</div><div style="margin:12px 16px;background:#F7F8FA;border-radius:18px;padding:6px">${[['#3E7BFA','Android Auto'],['#FFD400','카카오톡'],['#F28300','FINE Alaseo',1],['#5E5E5E','Galaxy Wearable'],['#34C759','메시지']].map(([c,t,me])=>`<div ${me?'id="cxAsMe"':''} style="display:flex;align-items:center;gap:12px;padding:14px 12px;cursor:${me?'pointer':'default'}"><span style="width:30px;height:30px;border-radius:9px;background:${c}"></span><span style="flex:1;font-size:15px">${t}</span><span style="font-size:12px;color:#6B7684">${me&&on?'허용됨':'허용 안 됨'}</span></div>`).join('')}</div>`;
+ else b=`<div style="display:flex;align-items:center;gap:12px;padding:6px 16px 4px;font-size:20px;font-weight:700"><span id="cxAsBack2" style="cursor:pointer">←</span>FINE Alaseo</div><div style="margin:12px 16px;background:#F7F8FA;border-radius:18px;padding:18px;display:flex;align-items:center"><span style="flex:1;font-size:16px;font-weight:500">알림 접근 허용</span><span class="cx-tg ${on?'on':''}" id="cxAsTg" style="${on?'background:#3E7BFA':''}"></span></div><div style="padding:0 24px;color:#6B7684;font-size:12.5px;line-height:20px">허용하면 이 앱이 알림 내용을 읽고 알림의 버튼을 누를 수 있어요.</div>
+ ${cx.asDialog?`<div style="position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:5"></div><div style="position:absolute;left:28px;right:28px;top:40%;background:#fff;border-radius:26px;padding:24px 22px 18px;z-index:6"><div style="font-weight:700;font-size:16px;line-height:23px">FINE Alaseo에서 알림에 액세스하도록 허용할까요?</div><div style="font-size:13px;color:#6B7684;margin-top:8px">알림 내용을 읽고 알림의 버튼을 누를 수 있어요.</div><div style="display:flex;justify-content:flex-end;gap:22px;margin-top:20px;font-weight:700;color:#3E7BFA"><span id="cxDeny" style="cursor:pointer">허용 안함</span><span id="cxAllow" style="cursor:pointer">허용</span></div></div>`:''}`;
+ return `<div class="cx-fake"><div style="height:48px"></div>${b}<div class="cx-note">시연용 Android 설정 화면 · ← 로 앱 복귀</div></div>`},
+ mount(el){const q=s=>el.querySelector(s);
+  if(q('#cxAsBack'))q('#cxAsBack').onclick=asReturn;
+  if(q('#cxAsMe'))q('#cxAsMe').onclick=()=>{cx.asPage='detail';render('fade')};
+  if(q('#cxAsBack2'))q('#cxAsBack2').onclick=()=>{cx.asPage='list';render('fade')};
+  if(q('#cxAsTg'))q('#cxAsTg').onclick=()=>{if(cx.and.perm){cx.and.perm=false;cxPanel();render('fade')}else{cx.asDialog=true;render('fade')}};
+  if(q('#cxDeny'))q('#cxDeny').onclick=()=>{cx.asDialog=false;render('fade')};
+  if(q('#cxAllow'))q('#cxAllow').onclick=()=>{cx.asDialog=false;cx.and.perm=true;cxlog('Android 설정: 알림 접근 허용');render('fade')}}};
+function asReturn(){if(cx.and.perm){restoreBase();cxlog('앱 복귀 · 권한 허용 확인 → AP3');ap3('알림 접근이 허용됐어요')}else{cxlog('앱 복귀 · 권한 허용 안 됨 → AP2 다시');stack.pop();render('fade')}}
+
+/* ---------- 연결 중 배너 · 블랙박스 영역 이탈 ---------- */
+function endPause(){st.wifi=false;cx.paused=false;drawDemo()}
+function leaving(target){return st.wifi&&cx.paused&&isBB(cur().id)&&!isBB(target)}
+function leave(proceed){
+ if(isIOS()){modal({title:'블랙박스 연결을 종료할까요?',body:'<div style="text-align:center">종료하면 블루투스가 다시 켜지고<br>CarPlay가 자동으로 연결돼요.</div>',cancel:'계속 연결',ok:'연결 종료',onOk:()=>{endPause();proceed();toast('CarPlay가 다시 연결됐어요');cxlog('연결 종료 → 블루투스 켜기 · CarPlay 재연결')}});cxlog('블랙박스와 관계없는 화면으로 이동 → C6-1 확인');return}
+ endPause();proceed();toast(AA+'가 다시 연결됐어요');cxlog('블랙박스 연결 종료 → 안드로이드 오토 자동 재연결(확인 팝업 없음)')}
+const _go=go;go=function(id,p){if(leaving(id)){leave(()=>_go(id,p));return}_go(id,p)};
+const _back=back;back=function(){const t=stack.length>1?stack[stack.length-2].id:null;if(t&&leaving(t)){leave(()=>_back());return}_back()};
+const _tab=tab;tab=function(id){if(leaving(id)){leave(()=>_tab(id));return}_tab(id)};
+const _rd=render;render=function(d){_rd(d);
+ const id=cur().id;
+ if(id==='reg0'){const pg=$('#pages .page');const b=pg&&[...pg.querySelectorAll('b,div')].find(e=>e.children.length===0&&/Apple CarPlay/.test(e.textContent));
+  if(b){let el=b;while(el.parentElement&&!el.parentElement.textContent.includes('차량 시동'))el=el.parentElement;el.remove();}
+  pg&&pg.querySelectorAll('div').forEach(e=>{if(e.children.length===0&&e.textContent.trim()==='휴대폰 Wi-Fi도 켜 두세요')e.textContent='휴대폰 블루투스를 켜 두세요'})}if(isIOS()&&cx.paused&&st.wifi&&isBB(id)&&!['live','fullscreen','player','cxGuide','cxSc','cxAs'].includes(id)){
+  const pg=$('#pages .page');if(!pg)return;const fb=pg.querySelector('.fixb');const bt=(fb?fb.offsetHeight:0)+14;
+  pg.insertAdjacentHTML('beforeend',`<div class="cx-banner" style="bottom:${bt}px"><div class="bi">⛓</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">CarPlay 일시 해제 중</div><div style="font-size:11.5px;color:#B0B8C1">종료하면 CarPlay가 다시 연결돼요</div></div><div class="bb" id="cxEnd">연결 종료</div></div>`);
+  const bd=pg.querySelector('.body');if(bd)bd.style.paddingBottom='90px';
+  pg.querySelector('#cxEnd').onclick=()=>leave(()=>_tab('home'))}};
+
+/* ---------- 시나리오 설정 패널 ---------- */
+function tgl(path,label,sub){const [o,k]=path.split('.');return `<div class="cx-row"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><span class="cx-tg ${cx[o][k]?'on':''}" data-cxt="${path}"></span></div>`}
+function cxControls(full){const ios=isIOS(),a=cx.and;
+ return `<div class="cx-seg">${[['ios','아이폰 · CarPlay'],['and','안드로이드 · Auto']].map(([k,t])=>`<button data-cxos="${k}" class="${cx.os===k?'on':''}">${t}</button>`).join('')}</div>`+
+ (ios?tgl('ios.carplay','무선 CarPlay 연결됨','차에 타면 자동 연결된 상태')+tgl('ios.shortcut','단축어 설치됨','설치돼 있으면 안내 없이 연결')
+ :tgl('and.aa','무선 안드로이드 오토 연결됨','차에 타면 자동 연결된 상태')+tgl('and.perm','알림 접근 허용됨','허용돼 있으면 연결 전에 감지 → AP3')+
+ `<div class="cx-row"><b>기종</b><div class="cx-seg" style="margin:0;width:140px">${[['galaxy','갤럭시'],['pixel','픽셀 등']].map(([k,t])=>`<button data-cxdev="${k}" class="${a.device===k?'on':''}">${t}</button>`).join('')}</div></div>`+tgl('and.action',"알림에 '연결 해제' 버튼","없거나 실패하면 AP3-1"))+
+ `<div class="cx-btns"><button data-cxreset>연결 초기화</button><button data-cxreg>기기 등록 흐름</button></div>`+
+ (full?`<div class="small muted" style="margin-top:12px;font-weight:700;color:var(--ink)">동작 기록</div><div class="cx-log" id="cxLog">${cx.log.length?cx.log.join('<br>'):'홈의 녹화 영상 · 라이브뷰 · 설정 · 업데이트를 눌러 보세요.'}</div>`:'')}
+function cxPanel(){const dp=$('#demoPanel');if(dp){let b=$('#cxPanel');if(!b){dp.insertAdjacentHTML('beforeend','<div id="cxPanel" style="margin-top:18px;border-top:1px solid var(--line2);padding-top:14px"></div>');b=$('#cxPanel')}
+  b.innerHTML=`<div class="dp-t">커넥티비티 대응 v4</div><p class="dp-d">최초 등록은 BLE만 · Wi-Fi 기능에 들어갈 때 CarPlay / 안드로이드 오토 충돌을 해결해요.</p>${cxControls(true)}`}
+ const m=$('#cxMdemo');if(m)m.innerHTML=`<b style="font-size:13px">시연: 커넥티비티 대응</b><p class="small muted" style="margin:4px 0 4px">모바일 시연용 · 실제 앱에는 없어요.</p>${cxControls(false)}`;
+ $('.device').classList.toggle('cx-and',!isIOS())}
+function resetConn(){clearT();stopAnim();st.wifi=false;cx.paused=false;cx.pending=null;$('#layer').innerHTML='';drawDemo()}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-cxt],[data-cxos],[data-cxdev],[data-cxreset],[data-cxreg]');if(!t)return;e.stopPropagation();
+ if(t.dataset.cxt){const [o,k]=t.dataset.cxt.split('.');cx[o][k]=!cx[o][k];resetConn();cxlog(`설정 변경: ${t.closest('.cx-row').querySelector('b').textContent} ${cx[o][k]?'켬':'끔'}`)}
+ else if(t.dataset.cxos){if(cx.os!==t.dataset.cxos){resetConn();cx.os=t.dataset.cxos;stack=[{id:'home'}];render('fade');cxlog('OS 전환: '+(isIOS()?'아이폰':'안드로이드'))}}
+ else if(t.dataset.cxdev){cx.and.device=t.dataset.cxdev;resetConn();cxlog('기종: '+(cx.and.device==='galaxy'?'갤럭시':'픽셀 등'))}
+ else if(t.dataset.cxreset!==undefined){resetConn();stack=[{id:'home'}];render('fade');cxlog('연결 초기화 (블랙박스 Wi-Fi 미연결)')}
+ else if(t.dataset.cxreg!==undefined){resetConn();stack=[{id:'home'},{id:'reg0'}];render('fade');cxlog('기기 등록 흐름 시작 (BLE만 사용)')}
+ cxPanel();if(cur().id==='home')render('fade')},true);
+const _hm=S.home.mount;S.home.mount=(el,p)=>{_hm(el,p);const main=el.querySelector('.h-main');if(main&&st.device.registered){main.insertAdjacentHTML('beforeend','<div class="mdemo" id="cxMdemo"></div>');cxPanel()}};
+const _dd=drawDemo;drawDemo=function(){_dd();const s=$('#dpState');if(s&&cx)s.insertAdjacentHTML('beforeend',`<br>${isIOS()?'CarPlay':AA} · <b>${(isIOS()?cx.ios.carplay:cx.and.aa)?(cx.paused?'일시 해제 중':'연결됨'):'사용 안 함'}</b>`)};
+st.wifi=false;cxPanel();drawDemo();
+})();
