@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FINE Alaseo · 커넥티비티 연결 시나리오 프로토타입</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--or:#F28300;--or-bg:#FFF1E0;--dk:#1F2329;--gr:#6B7684;--g2:#4E5968;--ln:#E5E8EB;--bg:#F2F4F6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans KR',system-ui,sans-serif;background:#E9ECEF;color:var(--dk);margin:0}
+.wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:20px 16px 40px}
+.device{width:375px;height:812px;border-radius:52px;background:#111;padding:10px;flex:none;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.device.and{border-radius:38px;padding:8px}
+.screen{width:100%;height:100%;border-radius:44px;background:#fff;overflow:hidden;position:relative}
+.device.and .screen{border-radius:32px}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#000;z-index:60}
+.punch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000;z-index:60}
+.sbar{height:47px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:15px;font-weight:700;position:relative;z-index:50}
+.device.and .sbar{height:36px;padding:0 20px;font-size:13px;font-weight:500}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
+.body{flex:1;overflow-y:auto;overflow-x:hidden}
+.body::-webkit-scrollbar{display:none}
+.hdr{height:52px;display:flex;align-items:center;padding:0 16px;gap:8px;font-size:17px;font-weight:700;flex:none}
+.hdr .bk{font-size:22px;width:28px;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:12px;background:var(--or);color:#fff;font-weight:700;font-size:16px;cursor:pointer;user-select:none}
+.btn:active{filter:brightness(.92)}
+.btn.sub{background:var(--bg);color:var(--dk)}
+.fixb{padding:12px 16px 30px;flex:none}
+.device.and .fixb{padding-bottom:22px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:70;animation:fi .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px 34px;z-index:71;animation:su .25s ease-out}
+.handle{width:36px;height:4px;border-radius:2px;background:#D9DBE0;margin:0 auto 18px}
+.popup{position:absolute;left:28px;right:28px;top:50%;transform:translateY(-50%);background:#fff;border-radius:18px;padding:26px 20px 20px;z-index:71;text-align:center;animation:fi .2s}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--bg);border-top-color:var(--or);animation:rot 1s linear infinite;margin:0 auto}
+.toast{position:absolute;left:26px;right:26px;top:66px;background:var(--dk);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:500;z-index:90;display:flex;gap:8px;align-items:center;animation:td 2.4s forwards}
+.device.and .toast{border-radius:24px;left:40px;right:40px;justify-content:center;top:52px}
+@media (max-width:760px){.toast{left:16px;right:16px;top:56px}.device.and .toast{top:44px}}
+.link{color:var(--g2);font-size:14px;font-weight:500;text-decoration:underline;text-align:center;cursor:pointer;padding:6px}
+.tab{display:flex;justify-content:space-around;padding:8px 6px 26px;border-top:1px solid #F2F4F6;flex:none;background:#fff}
+.device.and .tab{padding-bottom:18px}
+.tab div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--g2);width:60px}
+.tab div.on{color:var(--dk);font-weight:700}
+.ic{width:52px;height:52px;border-radius:16px;background:var(--bg);display:flex;align-items:center;justify-content:center;position:relative;margin:0 auto}
+.feat{cursor:pointer;text-align:center;font-size:12.5px;color:#333D4B}
+.feat:active .ic{background:#E5E8EB}
+.aib{position:absolute;top:-5px;right:-6px;background:#fff;color:var(--or);font-size:10px;font-weight:800;border-radius:8px;padding:1px 5px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.banner{position:absolute;left:8px;right:8px;bottom:12px;background:var(--dk);color:#fff;border-radius:16px;padding:10px 10px 10px 12px;display:flex;align-items:center;gap:10px;z-index:40;animation:su .3s}
+.mini{width:170px;height:300px;border-radius:24px;border:6px solid var(--dk);background:#F7F8FA;margin:0 auto;position:relative;overflow:hidden}
+.ring{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid var(--or);animation:pulse 1s ease-in-out infinite;pointer-events:none}
+.dots{display:flex;justify-content:center;gap:5px;margin-top:14px}
+.dots i{width:6px;height:6px;border-radius:3px;background:#D1D6DB;transition:all .3s}
+.dots i.on{width:16px;background:var(--or)}
+.tg{width:44px;height:26px;border-radius:13px;background:#D1D6DB;position:relative;transition:.2s;flex:none;cursor:pointer}
+.tg:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on{background:var(--or)}.tg.on:after{left:21px}
+.and-tg.on{background:#3E7BFA}
+.panel{width:330px;flex:none;background:#fff;border-radius:18px;padding:18px;font-size:13.5px}
+.panel h3{font-size:14px;font-weight:800;margin:14px 0 8px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #F2F4F6}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;padding:8px 10px;border-radius:8px;font-weight:700;font-size:13.5px;color:var(--g2);cursor:pointer;font-family:inherit}
+.seg button.on{background:#fff;color:var(--dk);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chip{display:inline-block;background:var(--or-bg);color:var(--or);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.log{max-height:170px;overflow:auto;background:#FAFBFC;border-radius:10px;padding:8px 10px;font-size:12px;color:var(--g2);line-height:1.6}
+.sbtn{border:1px solid var(--ln);background:#fff;border-radius:10px;padding:9px 10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;width:100%}
+.topbar{display:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes fi{from{opacity:0}}
+@keyframes su{from{transform:translateY(100%)}}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.6}}
+@keyframes td{0%{opacity:0;transform:translateY(-8px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+.lst{display:flex;gap:10px;align-items:center;padding:10px 16px}
+.th{width:84px;height:54px;border-radius:10px;background:linear-gradient(135deg,#3A4048,#20242A);flex:none;position:relative}
+.th:after{content:'';position:absolute;left:38px;top:19px;border-left:11px solid rgba(255,255,255,.75);border-top:8px solid transparent;border-bottom:8px solid transparent}
+@media (max-width:760px){
+ .wrap{padding:0;display:block}
+ .panel{width:auto;margin:12px;}
+ .device{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+ .device .screen,.device.and .screen{border-radius:0}
+ .island,.punch{display:none}
+ .topbar{display:flex;position:fixed;right:10px;top:50%;z-index:200;flex-direction:column;gap:6px}
+ .topbar button{border:0;border-radius:12px;background:rgba(31,35,41,.85);color:#fff;font-size:12px;font-weight:700;padding:9px 8px;font-family:inherit}
+ #panelWrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;overflow:auto;padding-top:40px}
+ #panelWrap.show{display:block}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+  <div class="seg" id="osSeg" style="width:260px;background:#fff">
+   <button data-os="ios" class="on">아이폰 (CarPlay)</button><button data-os="and">안드로이드 (Android Auto)</button>
+  </div>
+  <div class="device" id="device"><div class="island" id="cam"></div><div class="screen" id="screen"></div></div>
+ </div>
+ <div id="panelWrap"><div class="panel" id="panel"></div></div>
+</div>
+<div class="topbar"><button onclick="switchOS(S.os==='ios'?'and':'ios')" id="tbOS">OS 전환</button><button onclick="document.getElementById('panelWrap').classList.add('show')">시나리오 설정</button></div>
+<script>
+const S={os:'ios',screen:'home',feature:null,wifi:false,paused:false,overlay:null,guideStep:0,
+ sim:{ios:{carplay:true,shortcut:false},and:{aa:true,perm:false,device:'galaxy',action:true}},
+ androidSet:{page:'list',toggle:false,dialog:false},iosSc:{added:false},log:[],from:'home'};
+let timers=[],guideTimer=null;
+const $=id=>document.getElementById(id);
+const FEAT={video:'녹화 영상',live:'라이브뷰',set:'설정',upd:'업데이트'};
+function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function log(m){const d=new Date();S.log.unshift(`${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}  ${m}`);S.log=S.log.slice(0,40);renderPanel()}
+function toast(msg){const sc=$('device');const t=document.createElement('div');t.className='toast';t.innerHTML=`<span style="color:#F28300;font-weight:800">✓</span>${msg}`;sc.appendChild(t);setTimeout(()=>t.remove(),2500)}
+const isIOS=()=>S.os==='ios';
+const AA='안드로이드 오토';
+
+/* ---------- status bar ---------- */
+function sbar(dark){const c=dark?'#fff':'#1F2329';
+ if(isIOS())return `<div class="sbar" style="color:${c}"><span>9:41</span><span style="display:flex;gap:5px;align-items:center;font-size:12px">●●●● <b>5G</b> <span style="display:inline-block;width:24px;height:11px;border:1.5px solid ${c};border-radius:3px;position:relative"><span style="position:absolute;inset:1px;right:5px;background:${c};border-radius:1px"></span></span></span></div>`;
+ return `<div class="sbar" style="color:${c}"><span>9:41</span><span style="display:flex;gap:6px;align-items:center;font-size:12px">${S.sim.and.aa&&!S.paused?'<span title="Android Auto">▲</span>':''}▼ ◢ <b>87%</b></span></div>`}
+
+/* ---------- screens ---------- */
+const V={};
+V.reg1=()=>`${sbar()}<div class="hdr"><span class="bk" onclick="go('home')">‹</span>기기 연결<span style="margin-left:auto;font-size:13px;color:var(--gr);font-weight:500">1/4</span></div>
+<div class="body" style="padding:8px 20px"><div style="font-size:24px;font-weight:800;line-height:1.35">블랙박스를<br>앱에 연결해 볼까요?</div>
+<div style="color:var(--gr);font-size:14px;margin-top:8px">약 1분이면 끝나요.</div>
+<div style="font-weight:700;margin:26px 0 10px">시작 전에 확인해 주세요</div>
+${[['🚗','차량 시동을 켜 주세요','블랙박스 전원이 켜져 있어야 해요'],['📱','블랙박스 가까이에 있어 주세요','휴대폰 블루투스를 켜 두세요']].map(([i,t,s],n)=>`<div style="display:flex;gap:12px;padding:14px;background:#F7F8FA;border-radius:14px;margin-bottom:10px"><div class="ic" style="width:44px;height:44px;margin:0;background:#fff;font-size:20px">${i}</div><div><div style="color:var(--or);font-size:12px;font-weight:700">${n+1}</div><div style="font-weight:700">${t}</div><div style="font-size:12.5px;color:var(--gr)">${s}</div></div></div>`).join('')}
+<div class="chip" style="margin-top:6px">v4 · 등록 단계에는 ${isIOS()?'CarPlay':AA} 안내 없음 (BLE만 사용)</div></div>
+<div class="fixb"><div class="btn" onclick="go('reg2')">확인했어요, 시작할게요</div></div>`;
+V.reg2=()=>{later(()=>{S.found=true;render()},1300);return `${sbar()}<div class="hdr"><span class="bk" onclick="go('reg1')">‹</span>기기 연결<span style="margin-left:auto;font-size:13px;color:var(--gr);font-weight:500">2/4</span></div>
+<div class="body" style="padding:8px 20px"><div style="font-size:24px;font-weight:800;line-height:1.35">${S.found?'블랙박스를 찾았어요':'블랙박스를<br>찾고 있어요'}</div><div style="color:var(--gr);font-size:14px;margin-top:8px">${S.found?'연결할 블랙박스를 선택해 주세요.':'블루투스(BLE)로 주변 블랙박스를 찾아요.'}</div>
+${S.found?`<div onclick="go('reg3')" style="cursor:pointer;margin-top:26px;border:1.5px solid var(--or);background:#FFF8F0;border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px"><div class="ic" style="width:44px;height:44px;margin:0;background:#fff">📷</div><div style="flex:1"><div style="font-weight:700">FINE Alaseo X1</div><div style="font-size:12.5px;color:var(--gr)">FV-2C4F · 신호 강함</div></div><span style="color:var(--or);font-weight:700">선택</span></div>`:`<div style="margin-top:80px"><div class="spin"></div></div>`}</div>`};
+V.reg3=()=>`${sbar()}<div class="hdr"><span class="bk" onclick="go('reg2')">‹</span>기기 연결<span style="margin-left:auto;font-size:13px;color:var(--gr);font-weight:500">3/4</span></div>
+<div class="body" style="padding:8px 20px"><div style="font-size:24px;font-weight:800;line-height:1.35">블랙박스의 REC 버튼을<br>짧게 한 번 눌러 주세요</div><div style="color:var(--gr);font-size:14px;margin-top:8px">내 블랙박스가 맞는지 확인하는 과정이에요.</div>
+<div style="margin:30px auto 0;width:220px;height:150px;border-radius:20px;background:#F2F4F6;display:flex;align-items:center;justify-content:center;position:relative"><div style="width:150px;height:70px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:16px"><span style="width:26px;height:26px;border-radius:50%;background:#E03131;display:block"></span></div><div class="ring" style="right:46px;top:55px;width:40px;height:40px"></div></div></div>
+<div class="fixb"><div class="btn" onclick="toast('내 블랙박스를 확인했어요');go('reg4')">REC 버튼 눌렀어요 (시연)</div></div>`;
+V.reg4=()=>`${sbar()}<div class="hdr"><span style="margin-left:auto;font-size:13px;color:var(--gr);font-weight:500">4/4</span></div>
+<div class="body" style="padding:30px 20px;text-align:center"><div style="width:72px;height:72px;border-radius:50%;background:var(--or);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:20px auto 18px">✓</div>
+<div style="font-size:24px;font-weight:800">등록이 완료됐어요!</div><div style="color:var(--gr);font-size:14px;margin-top:8px">이제 앱에서 블랙박스를 사용할 수 있어요.</div>
+<div style="margin-top:28px;text-align:left;background:#F7F8FA;border-radius:14px;padding:14px 16px"><div style="font-weight:700">FINE Alaseo X1</div><div style="font-size:12.5px;color:var(--gr)">나의 쏘나타 · 블루투스 연결됨</div></div>
+<div class="chip" style="margin-top:16px">다음 단계: 홈에서 녹화 영상 등 Wi-Fi 기능을 눌러 보세요</div></div>
+<div class="fixb"><div class="btn" onclick="S.registered=true;go('home')">홈으로 가기</div></div>`;
+V.home=()=>`${sbar()}<div style="display:flex;align-items:center;padding:4px 20px 10px;gap:8px"><span style="font-size:20px;font-weight:800">나의 쏘나타</span><span class="chip" style="background:#EAF3DE;color:#3B6D11">주차 중</span><span style="margin-left:auto;font-size:20px">🔔</span></div>
+<div class="body">
+<div style="margin:0 16px;border-radius:20px;background:linear-gradient(135deg,#FFF4E6,#FFE3C2);padding:18px;height:170px;position:relative"><div style="font-size:12.5px;color:var(--g2)">주차 중 상황안내</div><div style="font-size:19px;font-weight:800;margin-top:6px">주차 중 충격이 2건<br>감지됐어요</div><div style="font-size:12.5px;color:var(--gr);margin-top:6px">남겨진 영상을 확인해 보세요</div><div style="position:absolute;right:16px;bottom:16px;font-size:44px">🚙</div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:22px 20px 12px"><span style="font-weight:700">내 블랙박스</span><span style="font-size:12px;color:${S.wifi?'#3B6D11':'var(--gr)'}">${S.wifi?'● Wi-Fi 연결됨':'○ 블루투스 연결'}</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);padding:0 12px;gap:4px">
+${[['video','▶',1],['live','◉'],['set','⚙'],['upd','⇩']].map(([k,i,ai])=>`<div class="feat" onclick="enter('${k}')"><div class="ic" style="font-size:20px">${i}${ai?'<span class="aib">AI</span>':''}</div><div style="margin-top:6px">${FEAT[k]}</div></div>`).join('')}</div>
+<div style="padding:24px 20px 10px;font-weight:700">사고 났을 때, 알아서</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);padding:0 12px;opacity:.55">${['사고 영상 분석','수리비 분석','위반 신고','AI 리포트'].map(t=>`<div class="feat"><div class="ic"></div><div style="margin-top:6px;font-size:11.5px">${t}</div></div>`).join('')}</div>
+<div style="padding:24px 20px 10px;font-weight:700">내 차의 기록</div>
+${['주행ㆍ주차 기록','주정차 안내','운전 점수'].map(t=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 20px;opacity:.55"><div class="ic" style="width:40px;height:40px;margin:0;border-radius:12px"></div><span style="flex:1;font-weight:700;font-size:14.5px">${t}</span>›</div>`).join('')}
+<div style="height:20px"></div></div>
+<div class="tab">${['🏠 홈','▶ 보관함','👥 가치봄','🚗 내 차 관리','⋯ 더보기'].map((t,i)=>{const [a,...b]=t.split(' ');return `<div class="${i?'':'on'}"><span style="font-size:19px">${a}</span>${b.join(' ')}</div>`}).join('')}</div>`;
+function featHeader(){return `${sbar()}<div class="hdr"><span class="bk" onclick="leaveFeature()">‹</span>${S.feature==='video'?'블랙박스 영상':S.feature==='live'?'라이브뷰':S.feature==='set'?'블랙박스 설정':'펌웨어 업데이트'}</div>`}
+function banner(){if(!(isIOS()&&S.paused))return '';return `<div class="banner"><div style="width:36px;height:36px;border-radius:50%;background:var(--or);display:flex;align-items:center;justify-content:center;flex:none">⛓</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">CarPlay 일시 해제 중</div><div style="font-size:11.5px;color:#B0B8C1">종료하면 CarPlay가 다시 연결돼요</div></div><div onclick="S.overlay='c61';render()" style="background:var(--or);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;flex:none">연결 종료</div></div>`}
+V.feature=()=>{let b='';const pad=isIOS()&&S.paused?'<div style="height:90px"></div>':'';
+ if(S.feature==='video')b=`<div style="display:flex;gap:6px;padding:4px 16px 10px">${['전체','지도','기록','유형'].map((t,i)=>`<span style="padding:7px 13px;border-radius:18px;font-size:13px;font-weight:700;${i?'background:var(--bg);color:var(--g2)':'background:var(--dk);color:#fff'}">${t}</span>`).join('')}</div>
+ <div style="margin:0 16px;height:170px;border-radius:16px;background:linear-gradient(135deg,#2B3036,#14171A);position:relative"><span class="chip" style="position:absolute;left:10px;top:10px;background:rgba(0,0,0,.5);color:#fff">사고 의심 · 전방</span></div>
+ <div style="padding:16px 16px 4px;font-weight:700">2026.12.29</div>${['주행충격 21h58m00s','주차충격 07h01m00s','긴급녹화 18h42m00s','주행일반 19h05m00s','주행일반 17h22m10s'].map(t=>{const [a,b2]=t.split(' ');return `<div class="lst"><div class="th"></div><div style="flex:1"><div style="font-size:12px;color:var(--gr)">${a}</div><div style="font-weight:800;font-size:17px">${b2}</div></div><span style="color:var(--gr)">⇩</span></div>`}).join('')}`;
+ else if(S.feature==='live')b=`<div style="margin:6px 16px;height:240px;border-radius:16px;background:linear-gradient(160deg,#39424C,#0E1013);position:relative;display:flex;align-items:flex-end;padding:12px;color:#fff;font-size:12px"><span style="position:absolute;left:12px;top:12px;background:#E03131;border-radius:5px;padding:1px 7px;font-weight:700">LIVE</span>전방 · 1080p</div><div style="display:flex;gap:8px;padding:10px 16px"><div class="btn sub" style="flex:1;height:44px;font-size:14px">전방</div><div class="btn sub" style="flex:1;height:44px;font-size:14px">후방</div></div>`;
+ else if(S.feature==='set')b=['녹화 설정','영상 화질','주차 녹화 모드','충격 감도','음성 안내','Wi-Fi 비밀번호'].map(t=>`<div style="display:flex;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #F2F4F6;font-size:15px"><span>${t}</span><span style="color:var(--gr)">›</span></div>`).join('');
+ else b=`<div style="padding:20px;text-align:center"><div style="font-size:48px;margin-top:20px">⇩</div><div style="font-weight:800;font-size:19px;margin-top:10px">최신 펌웨어 v2.4.1</div><div style="color:var(--gr);font-size:13.5px;margin-top:6px">현재 v2.3.8 · 약 3분 걸려요</div><div class="btn" style="margin-top:30px" onclick="toast('업데이트 시연은 생략해요')">업데이트하기</div></div>`;
+ return featHeader()+`<div class="body">${b}${pad}</div>`+banner()};
+
+/* --- CP2 / AP2 guide (full screen) --- */
+function guideMock(step){if(isIOS()){
+ if(step===0)return `<div style="padding:14px 10px"><div style="height:8px;width:60%;background:#E5E8EB;border-radius:4px"></div><div style="height:8px;width:40%;background:#EDEFF1;border-radius:4px;margin-top:8px"></div></div><div style="position:absolute;left:6px;right:6px;bottom:8px;background:#fff;border-radius:14px;padding:10px 8px"><div style="font-size:9px;font-weight:700;margin-bottom:8px">FineVuCarplay · 단축어</div><div style="display:flex;justify-content:space-between">${[['#3E7BFA','AirDrop'],['#7B61FF','단축어'],['#34C759','메시지'],['#3E7BFA','Mail']].map(([c,t])=>`<div style="text-align:center;font-size:7.5px"><div style="width:26px;height:26px;border-radius:8px;background:${c};margin:0 auto 3px"></div>${t}</div>`).join('')}</div></div><div class="ring" style="left:50px;bottom:28px"></div>`;
+ if(step===1)return `<div style="display:flex;justify-content:space-between;font-size:8px;color:#3E7BFA;padding:10px">취소<span>리포트</span></div><div style="text-align:center;font-weight:800;font-size:12px">FineVuCarplay</div><div style="width:54px;height:40px;border-radius:10px;background:#5B7CFA;margin:14px auto"></div><div style="margin:0 12px;height:6px;background:#E5E8EB;border-radius:3px"></div><div style="margin:6px 12px;height:6px;width:60%;background:#EDEFF1;border-radius:3px"></div><div style="position:absolute;left:10px;right:10px;bottom:14px;height:28px;border-radius:9px;background:#3E7BFA;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center">단축어 추가</div><div class="ring" style="left:60px;bottom:11px;width:36px;height:36px"></div>`;
+ return `<div style="font-size:8.5px;color:#3E7BFA;padding:10px 8px;font-weight:700">◀ FINE Alaseo</div><div style="font-weight:800;font-size:13px;padding:0 10px">나의 단축어</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px"><div style="height:56px;border-radius:10px;background:#5B7CFA;color:#fff;font-size:8.5px;font-weight:700;padding:6px">FineVuCarplay</div><div style="height:56px;border-radius:10px;background:#E5E8EB"></div></div><div class="ring" style="left:4px;top:2px;width:52px;height:24px;border-radius:12px"></div>`}
+ if(step===0)return `<div style="padding:12px 10px;font-size:11px;font-weight:800">←  알림 접근</div><div style="font-size:7.5px;color:var(--gr);padding:0 10px 6px">알림을 읽을 수 있는 앱</div><div style="margin:0 6px;background:#fff;border-radius:10px;padding:4px">${[['#3E7BFA','Android Auto'],['#FFD400','카카오톡'],['#F28300','FINE Alaseo',1],['#5E5E5E','Galaxy Wearable'],['#34C759','메시지']].map(([c,t,h])=>`<div style="display:flex;align-items:center;gap:6px;padding:6px;border-radius:7px;${h?'background:#FFF4E6;outline:1.5px solid #F28300':''}"><span style="width:15px;height:15px;border-radius:4px;background:${c}"></span><span style="flex:1;font-size:8.5px;${h?'font-weight:700':''}">${t}</span><span style="width:20px;height:11px;border-radius:6px;background:#D1D6DB"></span></div>`).join('')}</div>`;
+ return `<div style="padding:12px 10px;font-size:11px;font-weight:800">←  FINE Alaseo</div><div style="margin:0 6px;background:#fff;border-radius:10px;padding:8px;display:flex;align-items:center;outline:1.5px solid #F28300"><span style="flex:1;font-size:9px;font-weight:700">알림 접근 허용</span><span style="width:22px;height:12px;border-radius:6px;background:#3E7BFA;position:relative"><span style="position:absolute;right:1px;top:1px;width:10px;height:10px;border-radius:50%;background:#fff"></span></span></div><div style="position:absolute;left:8px;right:8px;bottom:12px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.12)"><div style="font-size:8.5px;font-weight:700">FINE Alaseo에서 알림에 액세스하도록 허용할까요?</div><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;font-size:8.5px"><span style="color:var(--gr)">허용 안함</span><span style="color:#3E7BFA;font-weight:700;outline:1.5px solid #F28300;border-radius:6px;padding:1px 6px">허용</span></div></div>`}
+function guideSteps(){return isIOS()?["1. 공유 화면에서 보라색 '단축어'를 눌러요","2. 맨 아래 '단축어 추가'를 눌러요","3. 왼쪽 위 '◀ FINE Alaseo'를 눌러 돌아와요"]:["1. 목록에서 'FINE Alaseo'를 눌러요","2. '알림 접근 허용'을 켜고 '허용'을 눌러요"]}
+V.guide=()=>{const st=guideSteps();const n=S.guideStep%st.length;const ios=isIOS();
+ return `${sbar()}<div class="hdr" style="font-size:15px">블랙박스 연결<span class="bk" style="margin-left:auto;text-align:right;font-size:20px" onclick="closeGuide()">✕</span></div>
+<div class="body" style="padding:6px 20px"><div style="font-size:22px;font-weight:800;line-height:1.38">${ios?'단축어를 추가하면':'알림 접근을 허용하면'}<br>블랙박스와 연결돼요</div>
+<div style="color:var(--gr);font-size:13.5px;margin-top:8px;line-height:1.55">${ios?'CarPlay가 블랙박스 연결을 방해하고 있을 수 있어요.<br>한 번만 추가하면 다음부턴 자동으로 연결돼요.':AA+'가 연결을 방해하고 있을 수 있어요.<br>한 번만 허용하면 다음부턴 앱에서 바로 해제할 수 있어요.'}</div>
+${ios?'':`<div style="margin-top:10px;background:#FFF4E6;color:var(--or);border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:500">현재는 갤럭시와 일부 기종에서만 지원해요.</div>`}
+<div style="margin-top:${ios?22:14}px" onclick="toggleGuide()"><div class="mini">${guideMock(n)}</div></div>
+<div class="dots">${st.map((_,i)=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>
+<div style="text-align:center;font-weight:700;font-size:14px;margin-top:10px">${st[n]}</div>
+<div style="text-align:center;font-size:11px;color:#B0B8C1;margin-top:4px">${guideTimer?'예시를 누르면 멈춰요':'멈춤 · 다시 누르면 재생'}</div></div>
+<div class="fixb" style="padding-top:4px"><div class="link" onclick="retry()">다시 시도</div><div class="btn" style="margin-top:8px" onclick="${ios?"openShortcuts()":"openAndroidSettings()"}">${ios?'단축어 추가하기':'알림 접근 허용하기'}</div></div>`};
+/* fake iOS Shortcuts app */
+V.shortcuts=()=>`<div class="sbar"><span style="color:#3E7BFA;font-size:13px;cursor:pointer" onclick="backFromShortcuts()">◀ FINE Alaseo</span><span style="font-size:12px">●●●● 5G</span></div>
+${S.iosSc.added?`<div style="padding:10px 20px"><div style="font-size:30px;font-weight:800">나의 단축어</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><div style="height:100px;border-radius:16px;background:#5B7CFA;color:#fff;padding:12px;font-weight:700">FineVuCarplay<div style="font-size:11px;font-weight:400;margin-top:4px;opacity:.85">방금 추가됨</div></div><div style="height:100px;border-radius:16px;background:#F2F4F6"></div></div><div class="chip" style="margin-top:20px;background:#EEF2FF;color:#3E7BFA">왼쪽 위 '◀ FINE Alaseo'를 눌러 앱으로 돌아가세요</div></div>`:
+`<div style="display:flex;justify-content:space-between;padding:6px 20px;color:#3E7BFA;font-size:15px"><span onclick="backFromShortcuts()" style="cursor:pointer">취소</span><span>리포트</span></div><div style="text-align:center;font-size:24px;font-weight:800;margin-top:10px">FineVuCarplay</div><div style="width:120px;height:90px;border-radius:20px;background:#5B7CFA;margin:24px auto"></div><div style="padding:0 24px;color:var(--gr);font-size:13.5px;line-height:1.6">이 단축어에 관하여<br>블랙박스 Wi-Fi에 연결할 때 블루투스를 잠시 끄고, 연결을 마치면 다시 켭니다.</div>
+<div style="position:absolute;left:20px;right:20px;bottom:40px"><div class="btn" style="background:#3E7BFA" onclick="S.iosSc.added=true;log('단축어 앱: 단축어 추가');render()">단축어 추가</div></div>`}<div class="chip" style="position:absolute;left:16px;bottom:8px;background:transparent;color:#B0B8C1">시연용 iOS 단축어 앱 화면</div>`;
+/* fake Android settings */
+V.aset=()=>{const a=S.androidSet;let b;
+ if(a.page==='list')b=`<div class="hdr" style="font-size:19px"><span class="bk" onclick="backFromAndroidSettings()">←</span>알림 접근</div><div style="padding:0 20px;color:var(--gr);font-size:13px">알림을 읽을 수 있는 앱</div><div style="margin:12px 16px;background:#F7F8FA;border-radius:18px;padding:6px">${[['#3E7BFA','Android Auto'],['#FFD400','카카오톡'],['#F28300','FINE Alaseo',1],['#5E5E5E','Galaxy Wearable'],['#34C759','메시지']].map(([c,t,me])=>`<div ${me?`onclick="S.androidSet.page='detail';render()"`:''} style="display:flex;align-items:center;gap:12px;padding:14px 12px;cursor:${me?'pointer':'default'}"><span style="width:30px;height:30px;border-radius:9px;background:${c}"></span><span style="flex:1;font-size:15px">${t}</span><span style="font-size:12px;color:var(--gr)">${me&&a.toggle?'허용됨':'허용 안 됨'}</span></div>`).join('')}</div>`;
+ else b=`<div class="hdr" style="font-size:19px"><span class="bk" onclick="S.androidSet.page='list';render()">←</span>FINE Alaseo</div><div style="margin:12px 16px;background:#F7F8FA;border-radius:18px;padding:18px;display:flex;align-items:center"><span style="flex:1;font-size:16px;font-weight:500">알림 접근 허용</span><div class="tg and-tg ${a.toggle?'on':''}" onclick="if(!S.androidSet.toggle){S.androidSet.dialog=true}else{S.androidSet.toggle=false}render()"></div></div><div style="padding:0 24px;color:var(--gr);font-size:12.5px;line-height:1.6">허용하면 이 앱이 알림 내용을 읽고 알림의 버튼을 누를 수 있어요.</div>
+ ${a.dialog?`<div class="dim"></div><div class="popup" style="text-align:left;border-radius:26px"><div style="font-weight:700;font-size:16px;line-height:1.45">FINE Alaseo에서 알림에 액세스하도록 허용할까요?</div><div style="font-size:13px;color:var(--gr);margin-top:8px">알림 내용을 읽고 알림의 버튼을 누를 수 있어요.</div><div style="display:flex;justify-content:flex-end;gap:22px;margin-top:20px;font-weight:700;color:#3E7BFA"><span style="cursor:pointer" onclick="S.androidSet.dialog=false;render()">허용 안함</span><span style="cursor:pointer" onclick="S.androidSet.dialog=false;S.androidSet.toggle=true;S.sim.and.perm=true;log('Android 설정: 알림 접근 허용');render()">허용</span></div></div>`:''}`;
+ return `${sbar()}${b}<div class="chip" style="position:absolute;left:16px;bottom:10px;background:transparent;color:#B0B8C1">시연용 Android 설정 화면 · ← 로 앱 복귀</div>`};
+
+/* ---------- overlays ---------- */
+function overlay(){const o=S.overlay;if(!o)return '';
+ const sheetSpin=(t,d)=>`<div class="dim"></div><div class="sheet" style="text-align:center"><div class="handle"></div><div style="font-size:17px;font-weight:700">${t}</div><div style="margin:20px 0 12px"><div class="spin"></div></div><div style="color:var(--gr);font-size:13.5px">${d}</div></div>`;
+ if(o==='connecting')return sheetSpin('블랙박스와 연결하고 있어요','잠시만 기다려 주세요.');
+ if(o==='reconnecting')return sheetSpin('다시 연결하고 있어요',isIOS()?'CarPlay를 잠시 끄고 블랙박스와 연결해요.':'잠시만 기다려 주세요.');
+ if(o==='releasing')return sheetSpin(AA+'를 해제하고 있어요','해제되면 블랙박스와 연결해요.');
+ if(o==='ap3')return `<div class="dim" onclick="cancelSheet()"></div><div class="sheet" style="text-align:center"><div class="handle"></div><div style="width:44px;height:44px;border-radius:50%;background:var(--or);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">⛓</div><div style="font-size:17px;font-weight:700">${AA}가 연결되어 있어요</div><div style="color:var(--gr);font-size:13.5px;margin-top:8px;line-height:1.55">잠시 해제하고 블랙박스와 연결해요.<br>연결을 끝내면 다시 연결돼요.</div><div class="btn" style="margin-top:20px" onclick="releaseAA()">${AA} 연결 해제</div><div class="link" style="margin-top:8px" onclick="cancelSheet()">취소</div></div>`;
+ if(o==='ap31')return `<div class="dim"></div><div class="popup"><div style="width:44px;height:44px;border-radius:50%;background:var(--or);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:20px">🔔</div><div style="font-size:17px;font-weight:700">알림창에서 직접 해제해 주세요</div><div style="color:var(--gr);font-size:13px;margin-top:8px;line-height:1.55">화면 위쪽을 아래로 내려<br>${AA} 알림의 [연결 해제]를 눌러 주세요.</div>
+ <div style="margin-top:14px;background:#F5F6F8;border-radius:12px;padding:12px 14px;text-align:left"><div style="display:flex;gap:10px;align-items:center"><span style="width:28px;height:28px;border-radius:8px;background:var(--dk);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">▲</span><div><div style="font-weight:700;font-size:13px">Android Auto</div><div style="font-size:11.5px;color:var(--gr)">차량에 연결됨</div></div></div><div style="text-align:right;margin-top:8px"><span style="display:inline-block;border:1.5px solid var(--or);color:var(--or);border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:700">연결 해제</span></div></div>
+ <div style="font-size:11.5px;color:var(--gr);margin-top:10px">해제한 뒤 앱으로 돌아와 '다시 시도'를 눌러 주세요.</div><div style="display:flex;gap:8px;margin-top:16px"><div class="btn sub" style="flex:1;height:46px;font-size:14.5px" onclick="cancelSheet()">취소</div><div class="btn" style="flex:1;height:46px;font-size:14.5px" onclick="manualRetry()">다시 시도</div></div></div>`;
+ if(o==='c61')return `<div class="dim"></div><div class="popup"><div style="width:44px;height:44px;border-radius:50%;background:var(--or);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">⛓</div><div style="font-size:17px;font-weight:700">블랙박스 연결을 종료할까요?</div><div style="color:var(--gr);font-size:13px;margin-top:8px;line-height:1.55">종료하면 블루투스가 다시 켜지고<br>CarPlay가 자동으로 연결돼요.</div><div style="display:flex;gap:8px;margin-top:20px"><div class="btn sub" style="flex:1;height:46px;font-size:14.5px" onclick="S.overlay=null;S.pendingHome=false;render()">계속 연결</div><div class="btn" style="flex:1;height:46px;font-size:14.5px" onclick="endIOS()">연결 종료</div></div></div>`;
+ return ''}
+
+/* ---------- render ---------- */
+function render(){clearTimersIfNav();const sc=$('screen');const view=V[S.screen]?V[S.screen]():'';sc.innerHTML=`<div class="page">${view}</div>${overlay()}`;
+ $('device').className='device'+(isIOS()?'':' and');$('cam').className=isIOS()?'island':'punch';
+ document.querySelectorAll('#osSeg button').forEach(b=>b.classList.toggle('on',b.dataset.os===S.os));renderPanel()}
+function clearTimersIfNav(){}
+function go(s){if(s==='reg2')S.found=false;S.screen=s;S.overlay=null;render();log('화면: '+label(s))}
+function label(s){return {reg1:'등록 1 · 시작 전 확인',reg2:'등록 2 · 블랙박스 검색(BLE)',reg3:'등록 3 · REC 확인',reg4:'등록 4 · 등록 완료',home:'홈',feature:'기능 화면 · '+(FEAT[S.feature]||''),guide:isIOS()?'CP2 · 단축어 추가 요청':'AP2 · 알림 접근 허용 요청',shortcuts:'iOS 단축어 앱(시연)',aset:'Android 알림 접근 설정(시연)'}[s]||s}
+
+/* ---------- scenario logic ---------- */
+function enter(k){S.feature=k;
+ if(S.wifi){go('feature');return}
+ S.overlay='connecting';render();log(`'${FEAT[k]}' 진입 → ${isIOS()?'CP1':'AP1'} Wi-Fi 연결 중`);
+ if(isIOS())iosConnect(0);else andConnect();}
+function iosConnect(attempt){const s=S.sim.ios;
+ later(()=>{
+  if(!s.carplay){connected();return}
+  if(s.shortcut){S.paused=true;log('단축어 자동 실행 → 블루투스 끔 · CarPlay 일시 해제');connected();return}
+  if(attempt===0){log('Wi-Fi 연결 후 곧 끊김(1회) → 안내 없이 조용히 재시도');iosConnect(1);return}
+  log('Wi-Fi 연결 후 곧 끊김(2회 연속) → CP2');showGuide();
+ },1400)}
+function andConnect(){const s=S.sim.and;
+ later(()=>{
+  if(s.perm&&s.aa){log('권한 있음 · 안드로이드 오토 알림 감지 → AP3 해제 요청');S.overlay='ap3';render();return}
+  if(!s.aa){connected();return}
+  log('권한 없음 → Wi-Fi 연결 시도');
+  later(()=>{log('Wi-Fi 연결 후 곧 끊김(1회) → 조용히 재시도');
+   later(()=>{log('Wi-Fi 연결 후 곧 끊김(2회 연속)');
+    if(s.device==='galaxy'){log('지원 기종 → AP2');showGuide()}else{log('지원하지 않는 기종 → AP3-1');S.overlay='ap31';render()}
+   },1200)},1000)
+ },900)}
+function connected(){S.wifi=true;S.overlay=null;S.screen='feature';render();log('Wi-Fi 연결 성공 → '+label('feature')+(isIOS()&&S.paused?' + CarPlay 일시 해제 배너':''))}
+function showGuide(){S.overlay=null;S.screen='guide';S.guideStep=0;startGuide();render()}
+function startGuide(){stopGuide();guideTimer=setInterval(()=>{if(S.screen!=='guide'){stopGuide();return}S.guideStep++;render()},2000)}
+function stopGuide(){if(guideTimer)clearInterval(guideTimer);guideTimer=null}
+function toggleGuide(){if(guideTimer){stopGuide()}else{S.guideStep++;startGuide()}render()}
+function closeGuide(){stopGuide();log('닫기(✕) → 진입 전 화면');go('home')}
+function retry(){stopGuide();log("'다시 시도' → 다시 연결");S.screen='home';enter(S.feature)}
+function openShortcuts(){stopGuide();S.iosSc.added=false;go('shortcuts')}
+function backFromShortcuts(){if(S.iosSc.added){S.sim.ios.shortcut=true;S.screen='home';S.overlay='reconnecting';render();toast('단축어가 추가됐어요');log('앱 복귀 · 단축어 추가 확인 → CP3 자동 재연결');later(()=>{S.paused=true;log('단축어 실행 → CarPlay 일시 해제');connected()},1600)}
+ else{log('앱 복귀 · 단축어 추가 안 됨 → CP2 다시');showGuide()}}
+function openAndroidSettings(){stopGuide();S.androidSet={page:'list',toggle:S.sim.and.perm,dialog:false};go('aset')}
+function backFromAndroidSettings(){if(S.sim.and.perm){S.screen='home';S.overlay='ap3';render();toast('알림 접근이 허용됐어요');log('앱 복귀 · 권한 허용 확인 → AP3 해제 요청')}else{log('앱 복귀 · 권한 허용 안 됨 → AP2 다시');showGuide()}}
+function releaseAA(){const s=S.sim.and;S.overlay='releasing';render();log("'연결 해제' → 알림 액션 실행(PendingIntent.send)");
+ later(()=>{if(s.device==='galaxy'&&s.action){S.paused=true;log('안드로이드 오토 해제 확인');connected()}
+  else{log(s.device!=='galaxy'?'해제 후 다시 자동 연결됨(지원하지 않는 기종) → AP3-1':"알림에 '연결 해제' 버튼 없음 → AP3-1");S.overlay='ap31';render()}},1300)}
+function manualRetry(){S.overlay='reconnecting';render();log("AP3-1 '다시 시도' → 알림 재확인(사용자가 직접 해제했다고 가정)");later(()=>{S.paused=true;connected()},1300)}
+function cancelSheet(){clearTimers();S.overlay=null;S.screen='home';render();log('취소 → 진입 전 화면 유지')}
+function leaveFeature(){if(isIOS()&&S.paused){S.overlay='c61';S.pendingHome=true;render();log('블랙박스와 관계없는 화면으로 이동 시도 → C6-1 확인');return}
+ if(!isIOS()&&S.wifi){S.wifi=false;S.paused=false;go('home');toast(AA+'가 다시 연결됐어요');log('블랙박스 연결 종료 → 안드로이드 오토 자동 재연결(확인 팝업 없음)');return}
+ S.wifi=false;go('home')}
+function endIOS(){S.wifi=false;S.paused=false;S.overlay=null;S.screen='home';render();toast('CarPlay가 다시 연결됐어요');log('연결 종료 → 블루투스 켜기 · CarPlay 재연결')}
+
+/* ---------- control panel ---------- */
+function tg(path,label,sub){const [os,k]=path.split('.');const v=S.sim[os][k];return `<div class="prow"><div><div style="font-weight:700">${label}</div>${sub?`<div style="font-size:11.5px;color:var(--gr)">${sub}</div>`:''}</div><div class="tg ${v?'on':''}" onclick="S.sim.${os}.${k}=!S.sim.${os}.${k};resetConn();render()"></div></div>`}
+function renderPanel(){const ios=isIOS();const a=S.sim.and;
+ $('panel').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:800;font-size:16px">시나리오 설정</div><span class="chip">${ios?'iOS · CarPlay':'Android · Android Auto'}</span></div>
+ <div style="font-size:12px;color:var(--gr);margin-top:4px">v4 개선안 · 최초 등록은 BLE만, Wi-Fi 기능 진입 시 해결</div>
+ <h3>휴대폰 · 차량 상태</h3>
+ ${ios?tg('ios.carplay','무선 CarPlay 연결됨','차에 타면 아이폰이 자동 연결된 상태')+tg('ios.shortcut','단축어 설치됨','설치돼 있으면 연결 시 자동 실행 → 안내 없음')
+ :tg('and.aa','무선 안드로이드 오토 연결됨','차에 타면 휴대폰이 자동 연결된 상태')+tg('and.perm','알림 접근 허용됨','허용돼 있으면 연결 전에 알림 감지 → AP3')+
+ `<div class="prow"><div style="font-weight:700">기종</div><div class="seg" style="width:170px">${[['galaxy','갤럭시'],['pixel','픽셀 등']].map(([k,t])=>`<button class="${a.device===k?'on':''}" onclick="S.sim.and.device='${k}';resetConn();render()">${t}</button>`).join('')}</div></div>`+tg('and.action',"알림에 '연결 해제' 버튼 있음",'없거나 실패하면 AP3-1')}
+ <h3>바로가기</h3>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="sbtn" onclick="resetConn();go('reg1')">최초 등록부터</button><button class="sbtn" onclick="resetConn();go('home')">홈 (연결 해제 상태)</button><button class="sbtn" onclick="resetAll()">전체 초기화</button><button class="sbtn" onclick="document.getElementById('panelWrap').classList.remove('show')" id="closeP" style="display:${innerWidth<=760?'block':'none'}">닫기</button></div>
+ <h3>현재 상태</h3>
+ <div style="font-size:12.5px;line-height:1.8">화면: <b>${label(S.screen)}</b><br>블랙박스 Wi-Fi: <b>${S.wifi?'연결됨':'연결 안 됨 (BLE만)'}</b><br>${ios?'CarPlay':'안드로이드 오토'}: <b>${(ios?S.sim.ios.carplay:S.sim.and.aa)?(S.paused?'일시 해제 중':'연결됨'):'사용 안 함'}</b></div>
+ <h3>동작 기록</h3><div class="log">${S.log.length?S.log.join('<br>'):'홈에서 녹화 영상 · 라이브뷰 · 설정 · 업데이트를 눌러 보세요.'}</div>
+ <div style="font-size:11.5px;color:#B0B8C1;margin-top:12px;line-height:1.6">· '빨리 끊김' 감지는 추정이라 1회는 조용히 재시도, 2회 연속일 때 안내<br>· 단축어 앱 · Android 설정 화면은 시연용 가짜 화면이에요</div>`}
+function resetConn(){clearTimers();stopGuide();S.wifi=false;S.paused=false;S.overlay=null}
+function resetAll(){resetConn();S.sim={ios:{carplay:true,shortcut:false},and:{aa:true,perm:false,device:'galaxy',action:true}};S.log=[];S.screen='home';render()}
+function switchOS(os){resetConn();S.os=os;S.screen='home';render();log('OS 전환: '+(os==='ios'?'아이폰':'안드로이드'))}
+document.querySelectorAll('#osSeg button').forEach(b=>b.onclick=()=>switchOS(b.dataset.os));
+render();
+</script>
+</body>
+</html>
