@@ -5,6 +5,28 @@ const css=`
 .device.cx-and .island{width:16px;height:16px;top:14px;border-radius:50%}
 @media (min-width:760px){.demo-panel{width:300px!important;max-height:836px;overflow:auto}}
 .cx-sys{position:absolute;inset:0;z-index:250;background:#CCCCCC}
+.cx-as{position:absolute;inset:0;background:#F4F4F6;font-family:'Noto Sans KR',-apple-system,sans-serif;color:#111;overflow:hidden}
+.cx-ast{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 6px 24px;font-size:13px}
+.cx-ast b{font-weight:600}.cx-ast span{display:flex;align-items:center;gap:5px}.cx-ast em{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#333;border-radius:7px;padding:1px 5px}
+.cx-ash{display:flex;align-items:center;gap:14px;padding:18px 18px 18px 16px;font-size:22px;font-weight:700}
+.cx-ash span{display:flex;cursor:pointer}
+.cx-asc{margin:0 10px;background:#fff;border-radius:26px;padding:6px 0;overflow:hidden}
+.cx-asr{display:flex;align-items:center;gap:14px;padding:0 20px;height:54px;position:relative}
+.cx-asr img{width:32px;height:32px;border-radius:9px}.cx-asr .t{flex:1;font-size:16px;letter-spacing:-.2px}
+.cx-asl{display:block;height:1px;background:#EDEDEF;margin:0 20px}
+.cx-asr.me{cursor:pointer}
+.cx-asr.focus::before{content:'';position:absolute;inset:0;background:#3E91FF;opacity:0;animation:cxAsHl 1.8s ease .35s 1}
+@keyframes cxAsHl{0%,100%{opacity:0}20%,45%{opacity:.16}60%{opacity:.04}75%{opacity:.14}}
+.cx-asw{width:44px;height:24px;border-radius:12px;background:#8C8C90;position:relative;flex:none;transition:background .2s}
+.cx-asw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.cx-asw.on{background:#3E7BF6}.cx-asw.on::after{left:23px}
+.cx-asnav{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;justify-content:space-around;align-items:center;padding:0 48px;background:#F4F4F6}
+.cx-asdim{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:5}
+.cx-asdlg{position:absolute;left:10px;right:10px;bottom:58px;background:#FCFCFC;border-radius:26px;padding:24px 24px 6px;z-index:6;animation:cxAsUp .22s ease-out}
+@keyframes cxAsUp{from{transform:translateY(24px);opacity:0}}
+.cx-asdlg .h{font-size:19px;font-weight:700;margin-bottom:12px}
+.cx-asdlg .b{font-size:14px;line-height:21px;color:#333}
+.cx-asdlg .f{display:flex;margin-top:14px}.cx-asdlg .f span{flex:1;text-align:center;padding:14px 0;font-size:16px;font-weight:600;cursor:pointer}
 .cx-ghost{position:absolute;inset:0;z-index:600;pointer-events:none;overflow:hidden;background:var(--page)}
 .cx-ghost *{pointer-events:none!important;animation:none!important;transition:none!important}
 @keyframes cxOutL{to{transform:translateX(-100%) scale(.94);border-radius:40px;filter:brightness(.85)}}
@@ -14,8 +36,7 @@ const css=`
 .cx-ghost.fwd{animation:cxOutL .48s cubic-bezier(.32,.72,0,1) forwards}
 .cx-ghost.back{animation:cxOutR .48s cubic-bezier(.32,.72,0,1) forwards}
 .screen.cx-sw-fwd,.screen.cx-sw-back{background:#000!important}
-.screen.cx-sw-fwd>#pages,.screen.cx-sw-fwd>#tabbar{visibility:hidden}
-.screen.cx-sw-fwd>#layer>*{animation:cxInR .48s cubic-bezier(.32,.72,0,1)!important}
+.screen.cx-sw-fwd>#pages>.page,.screen.cx-sw-fwd>#tabbar,.screen.cx-sw-fwd>#layer>*{animation:cxInR .48s cubic-bezier(.32,.72,0,1)!important}
 .screen.cx-sw-back>#pages>.page,.screen.cx-sw-back>#tabbar,.screen.cx-sw-back>#layer>*{animation:cxInL .48s cubic-bezier(.32,.72,0,1)!important}
 .cx-sys.closing{background:transparent;transition:background .3s}
 .cx-sys.closing .cx-scsheet{transform:translateY(110%);transition:transform .34s cubic-bezier(.32,.72,0,1)}
@@ -157,7 +178,7 @@ S.cxGuide={cls:'white',render:()=>{const ios=isIOS();return hdr('블랙박스 �
   el.querySelector('#cxMock').onclick=()=>{if(cx.guideT)stopAnim();else{cx.step++;startAnim(el)}drawStep(el)};
   el.querySelector('#cxX').onclick=()=>{stopAnim();clearT();cx.pending=null;cxlog('닫기(✕) → 진입 전 화면');stack=stack.slice(0,cx.base);render('fade')};
   el.querySelector('#cxRetry').onclick=()=>{stopAnim();const f=cx.pending;stack=stack.slice(0,cx.base);render('fade');cxlog("'다시 시도' → 다시 연결");wifiThen(f)};
-  el.querySelector('#cxGo').onclick=()=>{stopAnim();if(isIOS()){cx.scAdded=false;openScSheet()}else{cx.asPage='list';cx.asDialog=false;go('cxAs')}}}};
+  el.querySelector('#cxGo').onclick=()=>{stopAnim();if(isIOS()){cx.scAdded=false;openScSheet()}else{cx.asDialog=false;cxlog("'알림 접근 허용하기' → Android 설정 '알림 접근 허용' (FINE Alaseo 포커스)");appSwitch('fwd',()=>{go('cxAs');const r=$('#pages .page:last-child .cx-asr.me');if(r)r.classList.add('focus')})}}}};
 /* 시연용 iOS 단축어 추가 화면 (실제 iOS 캡처 기반) */
 const SC_IMG=__SCIMG__;
 const cxStatus=(ring)=>`<div class="cx-st"><div class="l"><b>9:41</b><span class="crumb${ring?' ring':''}" id="cxCrumb">◀ FINE Alaseo</span></div><div class="r"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#000"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l1.5-1.5a8.5 8.5 0 0 0-12 0zM.4 3.8a10.8 10.8 0 0 1 15.2 0L16 3.4A11.4 11.4 0 0 0 0 3.4z" fill="#000"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#000"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="#000" opacity=".4"/></svg></div></div>`;
@@ -187,18 +208,19 @@ function scReturn(){if(cx.scAdded){cx.ios.shortcut=true;restoreBase();spinSheet(
   later(()=>{cx.paused=true;cxlog('단축어 실행 → CarPlay 일시 해제');success()},1600)}
  else{cxlog('앱 복귀 · 단축어 추가 안 됨 → CP2 다시');stack.pop();render('fade')}}
 /* 시연용 Android 알림 접근 설정 */
-S.cxAs={cls:'white',render:()=>{const on=cx.and.perm;let b;
- if(cx.asPage==='list')b=`<div style="display:flex;align-items:center;gap:12px;padding:6px 16px 4px;font-size:20px;font-weight:700"><span id="cxAsBack" style="cursor:pointer">←</span>알림 접근</div><div style="padding:0 20px;color:#6B7684;font-size:13px">알림을 읽을 수 있는 앱</div><div style="margin:12px 16px;background:#F7F8FA;border-radius:18px;padding:6px">${[['#3E7BFA','Android Auto'],['#FFD400','카카오톡'],['#F28300','FINE Alaseo',1],['#5E5E5E','Galaxy Wearable'],['#34C759','메시지']].map(([c,t,me])=>`<div ${me?'id="cxAsMe"':''} style="display:flex;align-items:center;gap:12px;padding:14px 12px;cursor:${me?'pointer':'default'}"><span style="width:30px;height:30px;border-radius:9px;background:${c}"></span><span style="flex:1;font-size:15px">${t}</span><span style="font-size:12px;color:#6B7684">${me&&on?'허용됨':'허용 안 됨'}</span></div>`).join('')}</div>`;
- else b=`<div style="display:flex;align-items:center;gap:12px;padding:6px 16px 4px;font-size:20px;font-weight:700"><span id="cxAsBack2" style="cursor:pointer">←</span>FINE Alaseo</div><div style="margin:12px 16px;background:#F7F8FA;border-radius:18px;padding:18px;display:flex;align-items:center"><span style="flex:1;font-size:16px;font-weight:500">알림 접근 허용</span><span class="cx-tg ${on?'on':''}" id="cxAsTg" style="${on?'background:#3E7BFA':''}"></span></div><div style="padding:0 24px;color:#6B7684;font-size:12.5px;line-height:20px">허용하면 이 앱이 알림 내용을 읽고 알림의 버튼을 누를 수 있어요.</div>
- ${cx.asDialog?`<div style="position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:5"></div><div style="position:absolute;left:28px;right:28px;top:40%;background:#fff;border-radius:26px;padding:24px 22px 18px;z-index:6"><div style="font-weight:700;font-size:16px;line-height:23px">FINE Alaseo에서 알림에 액세스하도록 허용할까요?</div><div style="font-size:13px;color:#6B7684;margin-top:8px">알림 내용을 읽고 알림의 버튼을 누를 수 있어요.</div><div style="display:flex;justify-content:flex-end;gap:22px;margin-top:20px;font-weight:700;color:#3E7BFA"><span id="cxDeny" style="cursor:pointer">허용 안함</span><span id="cxAllow" style="cursor:pointer">허용</span></div></div>`:''}`;
- return `<div class="cx-fake"><div style="height:48px"></div>${b}<div class="cx-note">시연용 Android 설정 화면 · ← 로 앱 복귀</div></div>`},
- mount(el){const q=s=>el.querySelector(s);
-  if(q('#cxAsBack'))q('#cxAsBack').onclick=asReturn;
-  if(q('#cxAsMe'))q('#cxAsMe').onclick=()=>{cx.asPage='detail';render('fade')};
-  if(q('#cxAsBack2'))q('#cxAsBack2').onclick=()=>{cx.asPage='list';render('fade')};
-  if(q('#cxAsTg'))q('#cxAsTg').onclick=()=>{if(cx.and.perm){cx.and.perm=false;cxPanel();render('fade')}else{cx.asDialog=true;render('fade')}};
-  if(q('#cxDeny'))q('#cxDeny').onclick=()=>{cx.asDialog=false;render('fade')};
-  if(q('#cxAllow'))q('#cxAllow').onclick=()=>{cx.asDialog=false;cx.and.perm=true;cxlog('Android 설정: 알림 접근 허용');render('fade')}}};
+S.cxAs={cls:'white',render:()=>{const on=cx.and.perm,I=SC_IMG.and;
+ const rows=[['dw','디지털 웰빙',0],['mode','모드 및 루틴',0],['asi','Android 시스템 인텔리전스',0],['fvh','파인뷰홈 CLOUD',1],['me','FINE Alaseo',on],['pdi','퍼스널 데이터 인텔리전스',0],['aa','Android Auto',1],['am','AudioMirroring',0],['gps','Google Play 서비스',0],['g','Google',0],['oneui','One UI 홈',1]];
+ const row=([k,t,v],i)=>`<div class="cx-asr${k==='me'?' me'+(cx.asFocus?' focus':''):''}" ${k==='me'?'id="cxAsMe"':''}><img src="${I[k]}" alt=""><span class="t">${t}</span><span class="cx-asw${v?' on':''}"${k==='me'?' id="cxAsTg"':''}></span></div>${i<rows.length-1?'<i class="cx-asl"></i>':''}`;
+ const dlg=cx.asDialog?`<div class="cx-asdim" id="cxAsDim"></div><div class="cx-asdlg"><div class="h">FINE Alaseo 허용</div><div class="b">FINE Alaseo에서 알림에 포함된 개인정보(연락처 이름, 받은 메시지 내용 등)를 포함한 모든 알림을 읽을 수 있습니다. 앱에서 알림을 끄거나 나중에 다시 알려주도록 설정할 수도 있고, 알림에 제공되는 버튼(전화 받기 포함)의 동작을 수행할 수도 있습니다.<br><br>또한 앱에서 방해 금지 모드를 켜거나 끌 수 있고 관련 설정을 변경할 수 있습니다.</div><div class="f"><span id="cxDeny">거부</span><span id="cxAllow">허용</span></div></div>`:'';
+ return `<div class="cx-as"><div class="cx-ast"><b>9:41</b><span>${CX_ASST}</span></div><div class="cx-ash"><span id="cxAsBack" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>알림 접근 허용</div><div class="cx-asc">${rows.map(row).join('')}</div><div class="cx-note" style="bottom:54px">시연: 왼쪽 위 ‹ 또는 아래 ‹ 를 누르면 앱으로 돌아가요</div><div class="cx-asnav"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5v12M11 5v12M17 5v12" stroke="#555" stroke-width="1.6" stroke-linecap="round"/></svg><svg width="22" height="22" viewBox="0 0 22 22"><rect x="4" y="4" width="14" height="14" rx="5" fill="none" stroke="#555" stroke-width="1.6"/></svg><svg id="cxAsNavBack" width="22" height="22" viewBox="0 0 22 22" style="cursor:pointer"><path d="M14 4 7 11l7 7" fill="none" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${dlg}</div>`},
+ mount(el){const q=s=>el.querySelector(s);cx.asFocus=false;
+  const back=()=>appSwitch('back',asReturn);q('#cxAsBack').onclick=back;q('#cxAsNavBack').onclick=back;
+  el.querySelectorAll('.cx-asr:not(.me)').forEach(r=>r.onclick=()=>toast("시연에서는 'FINE Alaseo'를 눌러 주세요"));
+  q('#cxAsMe').onclick=()=>{if(cx.and.perm){cx.and.perm=false;cxPanel();cxlog('Android 설정: 알림 접근 해제');render('fade')}else{cx.asDialog=true;render('fade')}};
+  if(q('#cxDeny'))q('#cxDeny').onclick=()=>{cx.asDialog=false;cxlog('Android 설정: 거부');render('fade')};
+  if(q('#cxAsDim'))q('#cxAsDim').onclick=()=>{cx.asDialog=false;render('fade')};
+  if(q('#cxAllow'))q('#cxAllow').onclick=()=>{cx.asDialog=false;cx.and.perm=true;cxPanel();cxlog('Android 설정: 알림 접근 허용');render('fade');const t=$('#pages .page:last-child .cx-asw.on#cxAsTg');if(t){t.classList.remove('on');requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('on')))}}}};
+const CX_ASST=`<svg width="15" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l1.5-1.5a8.5 8.5 0 0 0-12 0zM.4 3.8a10.8 10.8 0 0 1 15.2 0L16 3.4A11.4 11.4 0 0 0 0 3.4z" fill="#333"/></svg><svg width="14" height="12" viewBox="0 0 14 12"><path d="M13 0v12H0z" fill="#333"/></svg><em>95</em>`;
 function asReturn(){if(cx.and.perm){restoreBase();cxlog('앱 복귀 · 권한 허용 확인 → AP3');ap3('알림 접근이 허용됐어요')}else{cxlog('앱 복귀 · 권한 허용 안 됨 → AP2 다시');stack.pop();render('fade')}}
 
 /* ---------- 연결 중 배너 · 블랙박스 영역 이탈 ---------- */
