@@ -15,7 +15,7 @@ const css=`
 .cx-asr img{width:32px;height:32px;border-radius:9px}.cx-asr .t{flex:1;font-size:16px;letter-spacing:-.2px}
 .cx-asl{display:block;height:1px;background:#EDEDEF;margin:0 20px}
 .cx-asr.me{cursor:pointer}
-.cx-asr.focus::before{content:'';position:absolute;inset:0;background:#3E91FF;opacity:0;animation:cxAsHl 1.8s ease .35s 1}
+.cx-asr.focus::before{content:'';position:absolute;inset:0;background:#3E91FF;opacity:0;animation:cxAsHl 1.6s ease .55s 1}
 @keyframes cxAsHl{0%,100%{opacity:0}20%,45%{opacity:.16}60%{opacity:.04}75%{opacity:.14}}
 .cx-asw{width:44px;height:24px;border-radius:12px;background:#8C8C90;position:relative;flex:none;transition:background .2s}
 .cx-asw::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
@@ -33,11 +33,11 @@ const css=`
 @keyframes cxOutR{to{transform:translateX(100%) scale(.94);border-radius:40px;filter:brightness(.85)}}
 @keyframes cxInR{from{transform:translateX(100%) scale(.94);border-radius:40px}to{transform:none}}
 @keyframes cxInL{from{transform:translateX(-100%) scale(.94);border-radius:40px}to{transform:none}}
-.cx-ghost.fwd{animation:cxOutL .48s cubic-bezier(.32,.72,0,1) forwards}
-.cx-ghost.back{animation:cxOutR .48s cubic-bezier(.32,.72,0,1) forwards}
+.cx-ghost.fwd{animation:cxOutL .42s cubic-bezier(.4,0,.2,1) forwards}
+.cx-ghost.back{animation:cxOutR .42s cubic-bezier(.4,0,.2,1) forwards}
 .screen.cx-sw-fwd,.screen.cx-sw-back{background:#000!important}
-.screen.cx-sw-fwd>#pages>.page,.screen.cx-sw-fwd>#tabbar,.screen.cx-sw-fwd>#layer>*{animation:cxInR .48s cubic-bezier(.32,.72,0,1)!important}
-.screen.cx-sw-back>#pages>.page,.screen.cx-sw-back>#tabbar,.screen.cx-sw-back>#layer>*{animation:cxInL .48s cubic-bezier(.32,.72,0,1)!important}
+.screen.cx-sw-fwd>#pages>.page,.screen.cx-sw-fwd>#tabbar,.screen.cx-sw-fwd>#layer>*{animation:cxInR .42s cubic-bezier(.4,0,.2,1)!important}
+.screen.cx-sw-back>#pages>.page,.screen.cx-sw-back>#tabbar,.screen.cx-sw-back>#layer>*{animation:cxInL .42s cubic-bezier(.4,0,.2,1)!important}
 .cx-sys.closing{background:transparent;transition:background .3s}
 .cx-sys.closing .cx-scsheet{transform:translateY(110%);transition:transform .34s cubic-bezier(.32,.72,0,1)}
 .cx-share-dim{position:absolute;inset:0;z-index:250;background:rgba(0,0,0,.16);animation:fi .2s}
@@ -154,13 +154,16 @@ function ap31(){modal({title:'알림창에서 직접 해제해 주세요',body:`
  onOk:()=>{setTimeout(()=>{spinSheet('다시 연결하고 있어요','잠시만 기다려 주세요.');cxlog("AP3-1 '다시 시도' → 알림 재확인(직접 해제했다고 가정)");later(()=>{cx.paused=true;success()},1300)},0)}})}
 
 /* ---------- CP2 / AP2 전체 화면 가이드 ---------- */
-function steps(){return isIOS()?["1. 공유 화면에서 보라색 '단축어'를 눌러요","2. 맨 아래 '단축어 추가'를 눌러요","3. 왼쪽 위 '◀ FINE Alaseo'를 눌러 돌아와요"]:["1. 목록에서 'FINE Alaseo'를 눌러요","2. '알림 접근 허용'을 켜고 '허용'을 눌러요"]}
+function steps(){return isIOS()?["1. 공유 화면에서 보라색 '단축어'를 눌러요","2. 맨 아래 '단축어 추가'를 눌러요","3. 왼쪽 위 '◀ FINE Alaseo'를 눌러 돌아와요"]:["1. 'FINE Alaseo' 스위치를 켜요","2. 안내 팝업에서 '허용'을 눌러요","3. 왼쪽 위 '‹'를 눌러 돌아와요"]}
 function mock(n){if(isIOS()){
  if(n===0)return `<div style="padding:14px 10px"><div style="height:8px;width:60%;background:#E5E8EB;border-radius:4px"></div><div style="height:8px;width:40%;background:#EDEFF1;border-radius:4px;margin-top:8px"></div></div><div style="position:absolute;left:6px;right:6px;bottom:8px;background:#fff;border-radius:14px;padding:10px 8px"><div style="font-size:9px;font-weight:700;margin-bottom:8px">FineVuCarplay · 단축어</div><div style="display:flex;justify-content:space-between">${[['#3E7BFA','AirDrop'],['#7B61FF','단축어'],['#34C759','메시지'],['#3E7BFA','Mail']].map(([c,t])=>`<div style="text-align:center;font-size:7.5px"><div style="width:26px;height:26px;border-radius:8px;background:${c};margin:0 auto 3px"></div>${t}</div>`).join('')}</div></div><div class="cx-ring" style="left:52px;bottom:28px"></div>`;
  if(n===1)return `<div style="display:flex;justify-content:space-between;font-size:8px;color:#3E7BFA;padding:10px">취소<span>리포트</span></div><div style="text-align:center;font-weight:800;font-size:12px">FineVuCarplay</div><div style="width:54px;height:40px;border-radius:10px;background:#5B7CFA;margin:14px auto"></div><div style="margin:0 12px;height:6px;background:#E5E8EB;border-radius:3px"></div><div style="margin:6px 12px;height:6px;width:60%;background:#EDEFF1;border-radius:3px"></div><div style="position:absolute;left:10px;right:10px;bottom:14px;height:28px;border-radius:9px;background:#3E7BFA;color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center">단축어 추가</div><div class="cx-ring" style="left:64px;bottom:11px;width:36px;height:36px"></div>`;
  return `<div style="font-size:8.5px;color:#3E7BFA;padding:10px 8px;font-weight:700">◀ FINE Alaseo</div><div style="font-weight:800;font-size:13px;padding:0 10px">나의 단축어</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px"><div style="height:56px;border-radius:10px;background:#5B7CFA;color:#fff;font-size:8.5px;font-weight:700;padding:6px">FineVuCarplay</div><div style="height:56px;border-radius:10px;background:#E5E8EB"></div></div><div class="cx-ring" style="left:4px;top:2px;width:56px;height:24px;border-radius:12px"></div>`}
- if(n===0)return `<div style="padding:12px 10px;font-size:11px;font-weight:800">←  알림 접근</div><div style="font-size:7.5px;color:#6B7684;padding:0 10px 6px">알림을 읽을 수 있는 앱</div><div style="margin:0 6px;background:#fff;border-radius:10px;padding:4px">${[['#3E7BFA','Android Auto'],['#FFD400','카카오톡'],['#F28300','FINE Alaseo',1],['#5E5E5E','Galaxy Wearable'],['#34C759','메시지']].map(([c,t,h])=>`<div style="display:flex;align-items:center;gap:6px;padding:6px;border-radius:7px;${h?'background:#FFF4E6;outline:1.5px solid #F28300':''}"><span style="width:15px;height:15px;border-radius:4px;background:${c}"></span><span style="flex:1;font-size:8.5px;${h?'font-weight:700':''}">${t}</span><span style="width:20px;height:11px;border-radius:6px;background:#D1D6DB"></span></div>`).join('')}</div>`;
- return `<div style="padding:12px 10px;font-size:11px;font-weight:800">←  FINE Alaseo</div><div style="margin:0 6px;background:#fff;border-radius:10px;padding:8px;display:flex;align-items:center;outline:1.5px solid #F28300"><span style="flex:1;font-size:9px;font-weight:700">알림 접근 허용</span><span style="width:22px;height:12px;border-radius:6px;background:#3E7BFA;position:relative"><span style="position:absolute;right:1px;top:1px;width:10px;height:10px;border-radius:50%;background:#fff"></span></span></div><div style="position:absolute;left:8px;right:8px;bottom:12px;background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.12)"><div style="font-size:8.5px;font-weight:700">FINE Alaseo에서 알림에 액세스하도록 허용할까요?</div><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;font-size:8.5px"><span style="color:#6B7684">허용 안함</span><span style="color:#3E7BFA;font-weight:700;outline:1.5px solid #F28300;border-radius:6px;padding:1px 6px">허용</span></div></div>`}
+ const I=SC_IMG.and,sw=on=>`<span style="width:20px;height:11px;border-radius:6px;background:${on?'#3E7BF6':'#8C8C90'};position:relative;flex:none"><span style="position:absolute;${on?'right':'left'}:1.5px;top:1.5px;width:8px;height:8px;border-radius:50%;background:#fff"></span></span>`;
+ const list=(meOn,ring)=>`<div style="display:flex;align-items:center;gap:6px;padding:12px 10px 8px;font-size:11px;font-weight:800;position:relative"><span style="font-weight:400;font-size:13px">‹</span>알림 접근 허용${ring==='back'?'<div class="cx-ring" style="left:2px;top:6px;width:24px;height:24px"></div>':''}</div><div style="margin:0 5px;background:#fff;border-radius:11px;padding:2px 0">${[['fvh','파인뷰홈 CLOUD',1],['me','FINE Alaseo',meOn],['pdi','퍼스널 데이터 인텔리전스',0],['aa','Android Auto',1],['am','AudioMirroring',0]].map(([k,t,v])=>`<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;position:relative"><img src="${I[k]}" style="width:15px;height:15px;border-radius:4px"><span style="flex:1;font-size:8.5px;${k==='me'?'font-weight:700':''}">${t}</span>${sw(v)}${k==='me'&&ring==='sw'?'<div class="cx-ring" style="right:2px;top:1px;width:28px;height:24px;left:auto"></div>':''}</div>`).join('')}</div>`;
+ if(n===0)return list(0,'sw');
+ if(n===1)return list(0)+`<div style="position:absolute;inset:0;background:rgba(0,0,0,.3)"></div><div style="position:absolute;left:5px;right:5px;bottom:8px;background:#FCFCFC;border-radius:12px;padding:10px 10px 4px"><div style="font-size:9px;font-weight:800">FINE Alaseo 허용</div><div style="height:5px;background:#E5E8EB;border-radius:3px;margin-top:7px"></div><div style="height:5px;width:80%;background:#EDEFF1;border-radius:3px;margin-top:4px"></div><div style="display:flex;margin-top:6px;font-size:8.5px;font-weight:700;position:relative"><span style="flex:1;text-align:center;padding:5px 0">거부</span><span style="flex:1;text-align:center;padding:5px 0">허용</span><div class="cx-ring" style="left:auto;right:12px;top:0;width:40px;height:22px;border-radius:8px"></div></div></div>`;
+ return list(1,'back')}
 function drawStep(el){const st2=steps(),n=cx.step%st2.length;const m=el.querySelector('#cxMock');if(!m)return;m.innerHTML=mock(n);
  el.querySelector('#cxDots').innerHTML=st2.map((_,i)=>`<i class="${i===n?'on':''}"></i>`).join('');el.querySelector('#cxCap').textContent=st2[n];
  el.querySelector('#cxHint').textContent=cx.guideT?'예시를 누르면 멈춰요':'멈춤 · 다시 누르면 재생'}
@@ -224,7 +227,7 @@ const CX_ASST=`<svg width="15" height="12" viewBox="0 0 16 12"><path d="M8 11.5 
 function asReturn(){if(cx.and.perm){restoreBase();cxlog('앱 복귀 · 권한 허용 확인 → AP3');ap3('알림 접근이 허용됐어요')}else{cxlog('앱 복귀 · 권한 허용 안 됨 → AP2 다시');stack.pop();render('fade')}}
 
 /* ---------- 연결 중 배너 · 블랙박스 영역 이탈 ---------- */
-function endPause(){st.wifi=false;cx.paused=false;drawDemo()}
+function endPause(){st.wifi=false;cx.paused=false;drawDemo();setTimeout(()=>toast('블랙박스와 Wi-Fi 연결이 해제됐어요'),60)}
 function okZone(id){return isBB(id)||id==='home'}
 function leaving(target){return st.wifi&&cx.paused&&okZone(cur().id)&&!okZone(target)}
 function endIOSNow(){endPause();cxlog("배너 '연결 해제' → 즉시 Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결");
