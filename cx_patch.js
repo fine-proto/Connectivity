@@ -5,6 +5,20 @@ const css=`
 .device.cx-and .island{width:16px;height:16px;top:14px;border-radius:50%}
 @media (min-width:760px){.demo-panel{width:300px!important;max-height:836px;overflow:auto}}
 .cx-sys{position:absolute;inset:0;z-index:250;background:#CCCCCC}
+.cx-ghost{position:absolute;inset:0;z-index:600;pointer-events:none;overflow:hidden;background:var(--page)}
+.cx-ghost *{pointer-events:none!important;animation:none!important;transition:none!important}
+@keyframes cxOutL{to{transform:translateX(-100%) scale(.94);border-radius:40px;filter:brightness(.85)}}
+@keyframes cxOutR{to{transform:translateX(100%) scale(.94);border-radius:40px;filter:brightness(.85)}}
+@keyframes cxInR{from{transform:translateX(100%) scale(.94);border-radius:40px}to{transform:none}}
+@keyframes cxInL{from{transform:translateX(-100%) scale(.94);border-radius:40px}to{transform:none}}
+.cx-ghost.fwd{animation:cxOutL .48s cubic-bezier(.32,.72,0,1) forwards}
+.cx-ghost.back{animation:cxOutR .48s cubic-bezier(.32,.72,0,1) forwards}
+.screen.cx-sw-fwd,.screen.cx-sw-back{background:#000!important}
+.screen.cx-sw-fwd>#pages,.screen.cx-sw-fwd>#tabbar{visibility:hidden}
+.screen.cx-sw-fwd>#layer>*{animation:cxInR .48s cubic-bezier(.32,.72,0,1)!important}
+.screen.cx-sw-back>#pages>.page,.screen.cx-sw-back>#tabbar,.screen.cx-sw-back>#layer>*{animation:cxInL .48s cubic-bezier(.32,.72,0,1)!important}
+.cx-sys.closing{background:transparent;transition:background .3s}
+.cx-sys.closing .cx-scsheet{transform:translateY(110%);transition:transform .34s cubic-bezier(.32,.72,0,1)}
 .cx-share-dim{position:absolute;inset:0;z-index:250;background:rgba(0,0,0,.16);animation:fi .2s}
 .cx-share{position:absolute;left:8px;right:8px;bottom:10px;z-index:251;border-radius:34px;overflow:hidden;background:#FEFDFC;box-shadow:0 8px 30px rgba(0,0,0,.18);animation:up .28s ease-out}
 .cx-share .hd{display:flex;align-items:center;gap:14px;padding:22px 24px 20px;position:relative}
@@ -148,21 +162,27 @@ S.cxGuide={cls:'white',render:()=>{const ios=isIOS();return hdr('블랙박스 �
 const SC_IMG=__SCIMG__;
 const cxStatus=(ring)=>`<div class="cx-st"><div class="l"><b>9:41</b><span class="crumb${ring?' ring':''}" id="cxCrumb">◀ FINE Alaseo</span></div><div class="r"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#000"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l1.5-1.5a8.5 8.5 0 0 0-12 0zM.4 3.8a10.8 10.8 0 0 1 15.2 0L16 3.4A11.4 11.4 0 0 0 0 3.4z" fill="#000"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#000"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="#000" opacity=".4"/></svg></div></div>`;
 function scOff(){$('#screen').classList.remove('cx-sheeton')}
+/* iOS 앱 전환 효과: 우리 앱 ↔ 단축어 앱 (fwd: 다른 앱으로 이동, back: '◀ 앱이름'으로 복귀) */
+function appSwitch(dir,fn){const sc=$('#screen');if(!sc||sc.dataset.sw){fn();return}sc.dataset.sw='1';
+ const g=document.createElement('div');g.className='cx-ghost';
+ [...sc.children].forEach(c=>{if(c.classList.contains('island')||c.classList.contains('cx-ghost'))return;const k=c.cloneNode(true);k.querySelectorAll('canvas').forEach((cv,i)=>{const src=c.querySelectorAll('canvas')[i];try{const x=cv.getContext('2d');x.drawImage(src,0,0)}catch(e){}});g.appendChild(k)});
+ fn();sc.appendChild(g);void g.offsetWidth;g.classList.add(dir);sc.classList.add('cx-sw-'+dir);
+ setTimeout(()=>{g.remove();sc.classList.remove('cx-sw-'+dir);delete sc.dataset.sw},500)}
 function backToCP2(msg){$('#layer').innerHTML='';cxlog(msg);const el=$('#pages .page');if(el&&cur().id==='cxGuide'){startAnim(el);drawStep(el)}}
 /* ① iOS 시스템 공유 팝업 (CP2 위, 배경 살짝 어둡게) */
 function openScSheet(){stopAnim();cxlog("'단축어 추가하기' → iOS 공유 팝업");
  $('#layer').innerHTML=`<div class="cx-share-dim" id="cxShDim"></div><div class="cx-share"><div class="hd"><img src="${SC_IMG.scIcon}" alt=""><div><b>FineVuCarplay</b><span>단축어 · 22KB</span></div></div><div class="rows"><img src="${SC_IMG.shareRows}" alt="공유 대상 앱"><button class="hs" id="cxShSc" style="left:104px;top:8px;width:68px;height:92px" aria-label="단축어"></button><button class="hs" id="cxShOther" style="left:0;top:0;width:100%;height:100%;z-index:0" aria-label="다른 공유 대상"></button></div></div>`;
  $('#cxShDim').onclick=()=>backToCP2('공유 팝업 닫기 → CP2');
  $('#cxShOther').onclick=()=>toast("시연에서는 '단축어'를 눌러 주세요");
- $('#cxShSc').onclick=e=>{e.stopPropagation();cxlog("공유 팝업에서 '단축어' 선택 → 단축어 앱");openAddSheet()}}
+ $('#cxShSc').onclick=e=>{e.stopPropagation();cxlog("공유 팝업에서 '단축어' 선택 → 단축어 앱");appSwitch('fwd',openAddSheet)}}
 /* ② 단축어 앱: 단축어 추가 시트 (배경은 단축어 앱, 시스템 화면이라 안내 애니메이션 없음) */
 function openAddSheet(){
  $('#layer').innerHTML=`<div class="cx-sys">${cxStatus(false)}<div class="cx-scsheet"><img src="${SC_IMG.sheet}" alt="FineVuCarplay 단축어 추가"><button class="hs" id="cxScCancel" style="left:15px;top:15px;width:60px;height:42px" aria-label="취소"></button><button class="hs" id="cxScAdd" style="left:23px;top:677px;width:329px;height:46px" aria-label="단축어 추가"></button></div></div>`;
- $('#cxScCancel').onclick=()=>backToCP2('단축어 앱에서 취소 → 앱 복귀 · CP2');
- $('#cxCrumb').onclick=()=>backToCP2('앱 복귀 · 단축어 추가 안 됨 → CP2 다시');
- $('#cxScAdd').onclick=()=>{$('#layer').innerHTML='';cx.scAdded=true;cxlog('단축어 앱: 단축어 추가');go('cxSc')}}
+ $('#cxScCancel').onclick=()=>appSwitch('back',()=>backToCP2('단축어 앱에서 취소 → 앱 복귀 · CP2'));
+ $('#cxCrumb').onclick=()=>appSwitch('back',()=>backToCP2('앱 복귀 · 단축어 추가 안 됨 → CP2 다시'));
+ $('#cxScAdd').onclick=()=>{cx.scAdded=true;cxlog('단축어 앱: 단축어 추가');const sy=$('#layer .cx-sys');stack.push({id:'cxSc',p:{}});render('fade');if(sy){sy.classList.add('closing');setTimeout(()=>{if(sy.parentNode)sy.remove()},360)}}}
 S.cxSc={cls:'white',render:()=>`<div class="cx-fake" style="background:#F2F2F6">${cxStatus(false)}<img src="${SC_IMG.detail}" alt="FineVuCarplay 단축어" style="position:absolute;left:0;top:48px;width:375px;display:block"><div class="cx-note" style="bottom:130px">시연: 왼쪽 위 '◀ FINE Alaseo'를 누르면 앱으로 돌아가요</div></div>`,
- mount(el){el.querySelector('#cxCrumb').onclick=scReturn}};
+ mount(el){el.querySelector('#cxCrumb').onclick=()=>appSwitch('back',scReturn)}};
 function scReturn(){if(cx.scAdded){cx.ios.shortcut=true;restoreBase();spinSheet('다시 연결하고 있어요','CarPlay를 잠시 끄고 블랙박스와 연결해요.');toast('단축어가 추가됐어요');cxlog('앱 복귀 · 단축어 추가 확인 → CP3 자동 재연결');
   later(()=>{cx.paused=true;cxlog('단축어 실행 → CarPlay 일시 해제');success()},1600)}
  else{cxlog('앱 복귀 · 단축어 추가 안 됨 → CP2 다시');stack.pop();render('fade')}}
