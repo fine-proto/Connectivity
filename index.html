@@ -4750,11 +4750,11 @@ function asReturn(){if(cx.and.perm){restoreBase();cxlog('앱 복귀 · 권한 �
 function endPause(){st.wifi=false;cx.paused=false;drawDemo()}
 function okZone(id){return isBB(id)||id==='home'}
 function leaving(target){return st.wifi&&cx.paused&&okZone(cur().id)&&!okZone(target)}
-function endIOSNow(){endPause();toast('CarPlay에 다시 연결합니다');cxlog("배너 '연결 종료' → 즉시 Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결");
+function endIOSNow(){endPause();cxlog("배너 '연결 해제' → 즉시 Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결");
  if(isBB(cur().id))_tab('home');else render('fade')}
 function leave(proceed){
- if(isIOS()){modal({title:'블랙박스 연결을 해제할까요?',body:'<div style="text-align:center">종료하면 블루투스가 다시 켜지고<br>CarPlay가 자동으로 연결돼요.<div style="color:var(--orange);font-weight:700;font-size:12px;margin-top:8px">※ 앱을 그냥 닫으면 블루투스가 꺼진 채로 남아<br>CarPlay가 연결되지 않아요</div></div>',cancel:'계속 연결',ok:'연결 종료',onOk:()=>{endPause();proceed();toast('CarPlay에 다시 연결합니다');cxlog('연결 종료 → Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결 → 진입하려던 화면')},onCancel:()=>cxlog("'계속 연결' → 현재 화면 유지")});cxlog('블랙박스와 관계없는 메뉴로 이동 시도 → 연결 종료 확인 팝업');return}
- endPause();proceed();toast(AA+'에 다시 연결합니다');cxlog('블랙박스 연결 종료 → 안드로이드 오토 자동 재연결(확인 팝업 없음)')}
+ if(isIOS()){modal({title:'블랙박스 연결을 해제할까요?',body:'<div style="text-align:center">해제하면 블루투스가 다시 켜지고<br>CarPlay가 자동으로 연결돼요.<div style="color:var(--orange);font-weight:700;font-size:12px;margin-top:8px">※ 앱을 그냥 닫으면 블루투스가 꺼진 채로 남아<br>CarPlay가 연결되지 않아요</div></div>',cancel:'계속 연결',ok:'연결 해제',onOk:()=>{endPause();proceed();cxlog('연결 해제 → Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결 → 진입하려던 화면')},onCancel:()=>cxlog("'계속 연결' → 현재 화면 유지")});cxlog('블랙박스와 관계없는 메뉴로 이동 시도 → 연결 해제 확인 팝업');return}
+ endPause();proceed();cxlog('블랙박스 연결 종료 → 안드로이드 오토 자동 재연결(확인 팝업 없음)')}
 const _go=go;go=function(id,p){if(leaving(id)){leave(()=>_go(id,p));return}_go(id,p)};
 const _back=back;back=function(){const t=stack.length>1?stack[stack.length-2].id:null;if(t&&leaving(t)){leave(()=>_back());return}_back()};
 const _tab=tab;tab=function(id){if(leaving(id)){leave(()=>_tab(id));return}_tab(id)};
@@ -4762,12 +4762,12 @@ const _rd=render;render=function(d){_rd(d);
  const id=cur().id;
  if(id==='reg0'){const pg=$('#pages .page');const b=pg&&[...pg.querySelectorAll('b,div')].find(e=>e.children.length===0&&/Apple CarPlay/.test(e.textContent));
   if(b){let el=b;while(el.parentElement&&!el.parentElement.textContent.includes('차량 시동'))el=el.parentElement;el.remove();}}
- const bnHTML=`<div class="bi">⛓</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">CarPlay 일시 해제 중</div><div style="font-size:11.5px;color:#B0B8C1">종료하면 CarPlay가 다시 연결돼요</div></div><div class="bb" id="cxEnd">연결 종료</div>`;
+ const bnHTML=`<div class="bi">⛓</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">CarPlay 일시 해제 중</div><div style="font-size:11.5px;color:#B0B8C1">해제하면 CarPlay가 다시 연결돼요</div></div><div class="bb" id="cxEnd">연결 해제</div>`;
  if(isIOS()&&cx.paused&&st.wifi&&(id==='live'||id==='fullscreen')){const ld=$('#pages .page .land');if(ld){ld.insertAdjacentHTML('beforeend',`<div class="cx-banner cx-land">${bnHTML}</div>`);ld.querySelector('#cxEnd').onclick=e=>{e.stopPropagation();endIOSNow()}}return}
  if(isIOS()&&cx.paused&&st.wifi&&okZone(id)&&!['live','fullscreen','player','cxGuide','cxSc','cxAs'].includes(id)){
   const pg=$('#pages .page');if(!pg)return;const fb=pg.querySelector('.fixb');const tb=$('#tabbar');const tbh=(tb&&tb.classList.contains('show'))?tb.offsetHeight:0;
   const bt=Math.max(fb?fb.offsetHeight:0,tbh)+12;
-  pg.insertAdjacentHTML('beforeend',`<div class="cx-banner" style="bottom:${bt}px"><div class="bi">⛓</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">CarPlay 일시 해제 중</div><div style="font-size:11.5px;color:#B0B8C1">종료하면 CarPlay가 다시 연결돼요</div></div><div class="bb" id="cxEnd">연결 종료</div></div>`);
+  pg.insertAdjacentHTML('beforeend',`<div class="cx-banner" style="bottom:${bt}px"><div class="bi">⛓</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">CarPlay 일시 해제 중</div><div style="font-size:11.5px;color:#B0B8C1">해제하면 CarPlay가 다시 연결돼요</div></div><div class="bb" id="cxEnd">연결 해제</div></div>`);
   const bd=pg.querySelector('.body')||pg.querySelector('.h-main');if(bd)bd.style.paddingBottom='96px';
   pg.querySelector('#cxEnd').onclick=e=>{e.stopPropagation();endIOSNow()}}};
 
