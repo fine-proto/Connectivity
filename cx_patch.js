@@ -4,6 +4,20 @@ const css=`
 .device.cx-and{border-radius:46px}.device.cx-and .screen{border-radius:36px}
 .device.cx-and .island{width:16px;height:16px;top:14px;border-radius:50%}
 @media (min-width:760px){.demo-panel{width:300px!important;max-height:836px;overflow:auto}}
+.cx-sys{position:absolute;inset:0;z-index:250;background:rgba(0,0,0,.32);animation:fi .2s}
+.screen.cx-sheeton{background:#000}
+.screen.cx-sheeton #pages .page{transform:translateY(22px) scale(.92);transform-origin:50% 0;border-radius:24px;overflow:hidden;transition:transform .25s}
+.cx-sys .cx-st b,.cx-sys .cx-st .crumb{color:#fff}.cx-sys .cx-st svg *{fill:#fff;stroke:#fff}
+.screen.cx-sheeton #tabbar{display:none}
+.cx-st{position:absolute;left:0;right:0;top:0;height:47px;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 26px 0 30px;z-index:260;pointer-events:none}
+.cx-st .l{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.cx-st b{font-size:16px;font-weight:700;color:#000;letter-spacing:-.2px;margin-left:16px}
+.cx-st .crumb{font-size:11px;font-weight:600;color:#000;margin-top:3px;pointer-events:auto;cursor:pointer;padding:2px 4px;margin-left:-4px;border-radius:6px}
+.cx-st .crumb.ring{box-shadow:0 0 0 2px var(--orange);animation:cxp 1s ease-in-out infinite}
+.cx-st .r{display:flex;gap:5px;align-items:center;margin-top:3px}
+.cx-scsheet{position:absolute;left:0;right:0;top:57px;bottom:0;border-radius:38px 38px 0 0;overflow:hidden;background:#F2F2F6;animation:up .3s ease-out}
+.cx-scsheet img{width:375px;display:block}
+.cx-scsheet .hs{position:absolute;background:transparent;border:0;cursor:pointer;border-radius:22px}
 .device.cx-and .hindi{display:none}
 .cx-dtabs{display:flex;gap:0;border-bottom:1px solid var(--line2);margin:-4px 0 16px}
 .cx-dtabs button{flex:1;border:0;background:none;padding:10px 4px;font-size:14px;font-weight:700;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
@@ -113,14 +127,18 @@ S.cxGuide={cls:'white',render:()=>{const ios=isIOS();return hdr('블랙박스 �
   el.querySelector('#cxMock').onclick=()=>{if(cx.guideT)stopAnim();else{cx.step++;startAnim(el)}drawStep(el)};
   el.querySelector('#cxX').onclick=()=>{stopAnim();clearT();cx.pending=null;cxlog('닫기(✕) → 진입 전 화면');stack=stack.slice(0,cx.base);render('fade')};
   el.querySelector('#cxRetry').onclick=()=>{stopAnim();const f=cx.pending;stack=stack.slice(0,cx.base);render('fade');cxlog("'다시 시도' → 다시 연결");wifiThen(f)};
-  el.querySelector('#cxGo').onclick=()=>{stopAnim();if(isIOS()){cx.scAdded=false;go('cxSc')}else{cx.asPage='list';cx.asDialog=false;go('cxAs')}}}};
-/* 시연용 iOS 단축어 앱 */
-S.cxSc={cls:'white',render:()=>`<div class="cx-fake"><div style="height:54px"></div><div style="padding:0 18px;font-size:14px;color:#3E7BFA;font-weight:700;cursor:pointer" id="cxBack">◀ FINE Alaseo</div>${cx.scAdded?
- `<div style="padding:14px 20px"><div style="font-size:30px;font-weight:800">나의 단축어</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><div style="height:100px;border-radius:16px;background:#5B7CFA;color:#fff;padding:12px;font-weight:700">FineVuCarplay<div style="font-size:11px;font-weight:400;margin-top:4px;opacity:.85">방금 추가됨</div></div><div style="height:100px;border-radius:16px;background:#F2F4F6"></div></div><div style="margin-top:20px;background:#EEF2FF;color:#3E7BFA;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700">왼쪽 위 '◀ FINE Alaseo'를 눌러 앱으로 돌아가세요</div></div>`:
- `<div style="display:flex;justify-content:space-between;padding:12px 20px;color:#3E7BFA;font-size:15px"><span id="cxScCancel" style="cursor:pointer">취소</span><span>리포트</span></div><div style="text-align:center;font-size:24px;font-weight:800;margin-top:6px">FineVuCarplay</div><div style="width:120px;height:90px;border-radius:20px;background:#5B7CFA;margin:24px auto"></div><div style="padding:0 24px;color:#6B7684;font-size:13.5px;line-height:21px">이 단축어에 관하여<br>블랙박스 Wi-Fi에 연결할 때 블루투스를 잠시 끄고, 연결을 마치면 다시 켭니다.</div><div style="position:absolute;left:20px;right:20px;bottom:56px"><button class="btn" style="background:#3E7BFA;color:#fff" id="cxScAdd">단축어 추가</button></div>`}
- <div class="cx-note">시연용 iOS 단축어 앱 화면</div></div>`,
- mount(el){const b=el.querySelector('#cxBack');b.onclick=scReturn;const c=el.querySelector('#cxScCancel');if(c)c.onclick=scReturn;
-  const a=el.querySelector('#cxScAdd');if(a)a.onclick=()=>{cx.scAdded=true;cxlog('단축어 앱: 단축어 추가');render('fade')}}};
+  el.querySelector('#cxGo').onclick=()=>{stopAnim();if(isIOS()){cx.scAdded=false;openScSheet()}else{cx.asPage='list';cx.asDialog=false;go('cxAs')}}}};
+/* 시연용 iOS 단축어 추가 화면 (실제 iOS 캡처 기반) */
+const SC_IMG=__SCIMG__;
+const cxStatus=(ring)=>`<div class="cx-st"><div class="l"><b>9:41</b><span class="crumb${ring?' ring':''}" id="cxCrumb">◀ FINE Alaseo</span></div><div class="r"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#000"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#000"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#000"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#000"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l1.5-1.5a8.5 8.5 0 0 0-12 0zM.4 3.8a10.8 10.8 0 0 1 15.2 0L16 3.4A11.4 11.4 0 0 0 0 3.4z" fill="#000"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#000"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="#000" opacity=".4"/></svg></div></div>`;
+function scOff(){$('#screen').classList.remove('cx-sheeton')}
+function openScSheet(){stopAnim();$('#screen').classList.add('cx-sheeton');cxlog('단축어 추가 시트 표시(iOS 시스템 화면)');
+ $('#layer').innerHTML=`<div class="cx-sys">${cxStatus(false)}<div class="cx-scsheet"><img src="${SC_IMG.sheet}" alt="FineVuCarplay 단축어 추가"><button class="hs" id="cxScCancel" style="left:15px;top:15px;width:60px;height:42px" aria-label="취소"></button><button class="hs" id="cxScAdd" style="left:23px;top:677px;width:329px;height:46px" aria-label="단축어 추가"></button></div></div>`;
+ $('#cxScCancel').onclick=()=>{scOff();$('#layer').innerHTML='';cxlog('단축어 추가 취소 → CP2');const el=$('#pages .page');if(el&&cur().id==='cxGuide'){startAnim(el);drawStep(el)}};
+ $('#cxCrumb').onclick=()=>{scOff();$('#layer').innerHTML='';cxlog('앱 복귀 · 단축어 추가 안 됨 → CP2 다시');const el=$('#pages .page');if(el&&cur().id==='cxGuide'){startAnim(el);drawStep(el)}};
+ $('#cxScAdd').onclick=()=>{scOff();$('#layer').innerHTML='';cx.scAdded=true;cxlog('단축어 앱: 단축어 추가');go('cxSc')}}
+S.cxSc={cls:'white',render:()=>`<div class="cx-fake" style="background:#F2F2F6">${cxStatus(true)}<img src="${SC_IMG.detail}" alt="FineVuCarplay 단축어" style="position:absolute;left:0;top:48px;width:375px;display:block"><div class="cx-note" style="bottom:130px">왼쪽 위 '◀ FINE Alaseo'를 눌러 앱으로 돌아가세요 (시연)</div></div>`,
+ mount(el){el.querySelector('#cxCrumb').onclick=scReturn}};
 function scReturn(){if(cx.scAdded){cx.ios.shortcut=true;restoreBase();spinSheet('다시 연결하고 있어요','CarPlay를 잠시 끄고 블랙박스와 연결해요.');toast('단축어가 추가됐어요');cxlog('앱 복귀 · 단축어 추가 확인 → CP3 자동 재연결');
   later(()=>{cx.paused=true;cxlog('단축어 실행 → CarPlay 일시 해제');success()},1600)}
  else{cxlog('앱 복귀 · 단축어 추가 안 됨 → CP2 다시');stack.pop();render('fade')}}
