@@ -127,8 +127,15 @@ wifiThen=function(fn){
  if(st.wifi){fn();return}
  clearT();cx.pending=fn;cx.base=stack.length;
  spinSheet('블랙박스와 연결하고 있어요','잠시만 기다려 주세요.');cxlog(`Wi-Fi 기능 진입 → ${isIOS()?'CP1':'AP1'} 연결 중`);
+ if(isIOS()&&cx.ios.carplay&&cx.ios.shortcut){$('#layer').innerHTML='';scBounce();return}
  isIOS()?iosTry(0):andTry();
 };
+/* 단축어 설치됨: 앱이 단축어를 실행 → 단축어 앱으로 잠깐 전환 → 바로 앱으로 복귀 → 연결 */
+function scBounce(){cxlog('단축어 설치됨 → 앱이 FineVuCarplay 단축어 실행 · 단축어 앱으로 잠깐 전환');
+ later(()=>{appSwitch('fwd',()=>{stack.push({id:'cxScRun',p:{}});render('fade')});
+  later(()=>{appSwitch('back',()=>{restoreBase();spinSheet('블랙박스와 연결하고 있어요','잠시만 기다려 주세요.')});
+   cxlog('단축어 실행 완료(블루투스 끔 · CarPlay 일시 해제) → 앱으로 자동 복귀 → CP1 연결 중');
+   later(()=>{cx.paused=true;success()},1100)},1300)},250)}
 function iosTry(n){const s=cx.ios;later(()=>{
  if(!s.carplay){success();return}
  if(s.shortcut){cx.paused=true;cxlog('단축어 자동 실행 → 블루투스 끔 · CarPlay 일시 해제');success();return}
@@ -205,6 +212,7 @@ function openAddSheet(){
  $('#cxScCancel').onclick=()=>appSwitch('back',()=>backToCP2('단축어 앱에서 취소 → 앱 복귀 · CP2'));
  $('#cxCrumb').onclick=()=>appSwitch('back',()=>backToCP2('앱 복귀 · 단축어 추가 안 됨 → CP2 다시'));
  $('#cxScAdd').onclick=()=>{cx.scAdded=true;cxlog('단축어 앱: 단축어 추가');const sy=$('#layer .cx-sys');stack.push({id:'cxSc',p:{}});render('fade');if(sy){sy.classList.add('closing');setTimeout(()=>{if(sy.parentNode)sy.remove()},360)}}}
+S.cxScRun={cls:'white',render:()=>`<div class="cx-fake" style="background:#F2F2F6">${cxStatus(false)}<img src="${SC_IMG.detail}" alt="FineVuCarplay 단축어 실행" style="position:absolute;left:0;top:48px;width:375px;display:block"><div class="cx-note" style="bottom:130px">단축어 앱에서 자동으로 실행 중 · 잠시 후 앱으로 돌아와요</div></div>`};
 S.cxSc={cls:'white',render:()=>`<div class="cx-fake" style="background:#F2F2F6">${cxStatus(false)}<img src="${SC_IMG.detail}" alt="FineVuCarplay 단축어" style="position:absolute;left:0;top:48px;width:375px;display:block"><div class="cx-note" style="bottom:130px">시연: 왼쪽 위 '◀ FINE Alaseo'를 누르면 앱으로 돌아가요</div></div>`,
  mount(el){el.querySelector('#cxCrumb').onclick=()=>appSwitch('back',scReturn)}};
 function scReturn(){if(cx.scAdded){cx.ios.shortcut=true;restoreBase();spinSheet('다시 연결하고 있어요','CarPlay를 잠시 끄고 블랙박스와 연결해요.');toast('단축어가 추가됐어요');cxlog('앱 복귀 · 단축어 추가 확인 → CP3 자동 재연결');
