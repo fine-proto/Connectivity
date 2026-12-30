@@ -5,6 +5,13 @@ const css=`
 .device.cx-and .island{width:16px;height:16px;top:14px;border-radius:50%}
 @media (min-width:760px){.demo-panel{width:300px!important;max-height:836px;overflow:auto}}
 .cx-sys{position:absolute;inset:0;z-index:250;background:#CCCCCC}
+#cxNav{display:none;position:absolute;left:0;right:0;bottom:0;height:48px;z-index:650;background:#F4F4F6;justify-content:space-around;align-items:center;padding:0 48px;border-radius:0 0 inherit inherit}
+#cxNav span{display:flex;padding:8px 14px;cursor:pointer}
+.device.cx-and #cxNav{display:flex}.device.cx-and.cx-full #cxNav{display:none}
+.device.cx-and:not(.cx-full) .page{bottom:48px}
+.device.cx-and:not(.cx-full) .tabbar{bottom:48px;padding-bottom:10px}
+.device.cx-and:not(.cx-full) .dim.sheet{padding-bottom:48px}
+.device.cx-and:not(.cx-full) .toast{bottom:150px}
 .cx-as{position:absolute;inset:0;background:#F4F4F6;font-family:'Noto Sans KR',-apple-system,sans-serif;color:#111;overflow:hidden}
 .cx-ast{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 6px 24px;font-size:13px}
 .cx-ast b{font-weight:600}.cx-ast span{display:flex;align-items:center;gap:5px}.cx-ast em{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#333;border-radius:7px;padding:1px 5px}
@@ -22,7 +29,7 @@ const css=`
 .cx-asw.on{background:#3E7BF6}.cx-asw.on::after{left:23px}
 .cx-asnav{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;justify-content:space-around;align-items:center;padding:0 48px;background:#F4F4F6}
 .cx-asdim{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:5}
-.cx-asdlg{position:absolute;left:10px;right:10px;bottom:58px;background:#FCFCFC;border-radius:26px;padding:24px 24px 6px;z-index:6;animation:cxAsUp .22s ease-out}
+.cx-asdlg{position:absolute;left:10px;right:10px;bottom:10px;background:#FCFCFC;border-radius:26px;padding:24px 24px 6px;z-index:6;animation:cxAsUp .22s ease-out}
 @keyframes cxAsUp{from{transform:translateY(24px);opacity:0}}
 .cx-asdlg .h{font-size:19px;font-weight:700;margin-bottom:12px}
 .cx-asdlg .b{font-size:14px;line-height:21px;color:#333}
@@ -197,7 +204,7 @@ function scOff(){$('#screen').classList.remove('cx-sheeton')}
 /* iOS 앱 전환 효과: 우리 앱 ↔ 단축어 앱 (fwd: 다른 앱으로 이동, back: '◀ 앱이름'으로 복귀) */
 function appSwitch(dir,fn){const sc=$('#screen');if(!sc||sc.dataset.sw){fn();return}sc.dataset.sw='1';
  const g=document.createElement('div');g.className='cx-ghost';
- [...sc.children].forEach(c=>{if(c.classList.contains('island')||c.classList.contains('cx-ghost'))return;const k=c.cloneNode(true);k.querySelectorAll('canvas').forEach((cv,i)=>{const src=c.querySelectorAll('canvas')[i];try{const x=cv.getContext('2d');x.drawImage(src,0,0)}catch(e){}});g.appendChild(k)});
+ [...sc.children].forEach(c=>{if(c.classList.contains('island')||c.classList.contains('cx-ghost')||c.id==='cxNav')return;const k=c.cloneNode(true);k.querySelectorAll('canvas').forEach((cv,i)=>{const src=c.querySelectorAll('canvas')[i];try{const x=cv.getContext('2d');x.drawImage(src,0,0)}catch(e){}});g.appendChild(k)});
  fn();sc.appendChild(g);void g.offsetWidth;g.classList.add(dir);sc.classList.add('cx-sw-'+dir);
  setTimeout(()=>{g.remove();sc.classList.remove('cx-sw-'+dir);delete sc.dataset.sw},500)}
 function backToCP2(msg){$('#layer').innerHTML='';cxlog(msg);const el=$('#pages .page');if(el&&cur().id==='cxGuide'){startAnim(el);drawStep(el)}}
@@ -224,9 +231,9 @@ S.cxAs={cls:'white',render:()=>{const on=cx.and.perm,I=SC_IMG.and;
  const rows=[['dw','디지털 웰빙',0],['mode','모드 및 루틴',0],['asi','Android 시스템 인텔리전스',0],['fvh','파인뷰홈 CLOUD',1],['me','FINE Alaseo',on],['pdi','퍼스널 데이터 인텔리전스',0],['aa','Android Auto',1],['am','AudioMirroring',0],['gps','Google Play 서비스',0],['g','Google',0],['oneui','One UI 홈',1]];
  const row=([k,t,v],i)=>`<div class="cx-asr${k==='me'?' me'+(cx.asFocus?' focus':''):''}" ${k==='me'?'id="cxAsMe"':''}><img src="${I[k]}" alt=""><span class="t">${t}</span><span class="cx-asw${v?' on':''}"${k==='me'?' id="cxAsTg"':''}></span></div>${i<rows.length-1?'<i class="cx-asl"></i>':''}`;
  const dlg=cx.asDialog?`<div class="cx-asdim" id="cxAsDim"></div><div class="cx-asdlg"><div class="h">FINE Alaseo 허용</div><div class="b">FINE Alaseo에서 알림에 포함된 개인정보(연락처 이름, 받은 메시지 내용 등)를 포함한 모든 알림을 읽을 수 있습니다. 앱에서 알림을 끄거나 나중에 다시 알려주도록 설정할 수도 있고, 알림에 제공되는 버튼(전화 받기 포함)의 동작을 수행할 수도 있습니다.<br><br>또한 앱에서 방해 금지 모드를 켜거나 끌 수 있고 관련 설정을 변경할 수 있습니다.</div><div class="f"><span id="cxDeny">거부</span><span id="cxAllow">허용</span></div></div>`:'';
- return `<div class="cx-as"><div class="cx-ast"><b>9:41</b><span>${CX_ASST}</span></div><div class="cx-ash"><span id="cxAsBack" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>알림 접근 허용</div><div class="cx-asc">${rows.map(row).join('')}</div><div class="cx-note" style="bottom:54px">시연: 왼쪽 위 ‹ 또는 아래 ‹ 를 누르면 앱으로 돌아가요</div><div class="cx-asnav"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5v12M11 5v12M17 5v12" stroke="#555" stroke-width="1.6" stroke-linecap="round"/></svg><svg width="22" height="22" viewBox="0 0 22 22"><rect x="4" y="4" width="14" height="14" rx="5" fill="none" stroke="#555" stroke-width="1.6"/></svg><svg id="cxAsNavBack" width="22" height="22" viewBox="0 0 22 22" style="cursor:pointer"><path d="M14 4 7 11l7 7" fill="none" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${dlg}</div>`},
+ return `<div class="cx-as"><div class="cx-ast"><b>9:41</b><span>${CX_ASST}</span></div><div class="cx-ash"><span id="cxAsBack" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>알림 접근 허용</div><div class="cx-asc">${rows.map(row).join('')}</div><div class="cx-note" style="bottom:8px">시연: 왼쪽 위 ‹ 또는 아래 ‹ 를 누르면 앱으로 돌아가요</div>${dlg}</div>`},
  mount(el){const q=s=>el.querySelector(s);cx.asFocus=false;
-  const back=()=>appSwitch('back',asReturn);q('#cxAsBack').onclick=back;q('#cxAsNavBack').onclick=back;
+  const back=()=>appSwitch('back',asReturn);q('#cxAsBack').onclick=back;
   el.querySelectorAll('.cx-asr:not(.me)').forEach(r=>r.onclick=()=>toast("시연에서는 'FINE Alaseo'를 눌러 주세요"));
   q('#cxAsMe').onclick=()=>{if(cx.and.perm){cx.and.perm=false;cxPanel();cxlog('Android 설정: 알림 접근 해제');render('fade')}else{cx.asDialog=true;render('fade')}};
   if(q('#cxDeny'))q('#cxDeny').onclick=()=>{cx.asDialog=false;cxlog('Android 설정: 거부');render('fade')};
@@ -288,5 +295,15 @@ document.addEventListener('click',e=>{
  cxPanel();if(cur().id==='home')render('fade')},true);
 const _hm=S.home.mount;S.home.mount=(el,p)=>{_hm(el,p);const main=el.querySelector('.h-main');if(main&&st.device.registered){main.insertAdjacentHTML('beforeend','<div class="mdemo" id="cxMdemo"></div>');cxPanel()}};
 const _dd=drawDemo;drawDemo=function(){_dd();const s=$('#dpState');if(s&&cx)s.insertAdjacentHTML('beforeend',`<br>${isIOS()?'CarPlay':AA} · <b>${(isIOS()?cx.ios.carplay:cx.and.aa)?(cx.paused?'일시 해제 중':'연결됨'):'사용 안 함'}</b>`)};
-st.wifi=false;cxPanel();drawDemo();
+
+/* 안드로이드 기본 내비게이션 바(최근 앱 · 홈 · 뒤로) — 전체화면(라이브 뷰 · 영상 전체화면)에서는 숨김 */
+(function(){const sc=$('#screen');if(sc&&!$('#cxNav'))sc.insertAdjacentHTML('beforeend',`<div id="cxNav"><span data-nav="recent"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 5v12M11 5v12M17 5v12" stroke="#555" stroke-width="1.6" stroke-linecap="round"/></svg></span><span data-nav="home"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="4" y="4" width="14" height="14" rx="5" fill="none" stroke="#555" stroke-width="1.6"/></svg></span><span data-nav="back"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M14 4 7 11l7 7" fill="none" stroke="#555" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`);
+ $('#cxNav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b||isIOS())return;e.stopPropagation();
+  if(b.dataset.nav!=='back'){toast('시연에서는 지원하지 않아요');return}
+  const L=$('#layer');if(L&&L.innerHTML.trim()){const d=L.querySelector('[data-dim]')||L.querySelector('.dim');if(d){d.click();return}}
+  if(cur().id==='cxAs'){const x=$('#pages .page:last-child #cxAsBack');x&&x.click();return}
+  if(stack.length>1)back()})})();
+function cxSyncNav(){const d=$('.device');if(!d)return;d.classList.toggle('cx-full',!!document.querySelector('#pages .page:last-child .land'))}
+const _rnd=render;render=function(){const r=_rnd.apply(this,arguments);cxSyncNav();return r};
+st.wifi=false;cxPanel();drawDemo();cxSyncNav();
 })();
