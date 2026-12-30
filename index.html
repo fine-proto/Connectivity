@@ -4611,6 +4611,9 @@ const css=`
 .device.cx-and{border-radius:46px}.device.cx-and .screen{border-radius:36px}
 .device.cx-and .island{width:16px;height:16px;top:14px;border-radius:50%}
 @media (min-width:760px){.demo-panel{width:300px!important;max-height:836px;overflow:auto}}
+.cx-dtabs{display:flex;gap:0;border-bottom:1px solid var(--line2);margin:-4px 0 16px}
+.cx-dtabs button{flex:1;border:0;background:none;padding:10px 4px;font-size:14px;font-weight:700;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.cx-dtabs button.on{color:var(--ink);border-bottom-color:var(--orange)}
 .cx-seg{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin:10px 0 4px}
 .cx-seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--sub);cursor:pointer}
 .cx-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -4776,7 +4779,12 @@ function cxControls(full){const ios=isIOS(),a=cx.and;
  `<div class="cx-row"><b>기종</b><div class="cx-seg" style="margin:0;width:140px">${[['galaxy','갤럭시'],['pixel','픽셀 등']].map(([k,t])=>`<button data-cxdev="${k}" class="${a.device===k?'on':''}">${t}</button>`).join('')}</div></div>`+tgl('and.action',"알림에 '연결 해제' 버튼","없거나 실패하면 AP3-1"))+
  `<div class="cx-btns"><button data-cxreset>연결 초기화</button><button data-cxreg>기기 등록 흐름</button></div>`+
  (full?`<div class="small muted" style="margin-top:12px;font-weight:700;color:var(--ink)">동작 기록</div><div class="cx-log" id="cxLog">${cx.log.length?cx.log.join('<br>'):'홈의 녹화 영상 · 라이브뷰 · 설정 · 업데이트를 눌러 보세요.'}</div>`:'')}
-function cxPanel(){const dp=$('#demoPanel');if(dp){let b=$('#cxPanel');if(!b){dp.insertAdjacentHTML('beforeend','<div id="cxPanel" style="margin-top:18px;border-top:1px solid var(--line2);padding-top:14px"></div>');b=$('#cxPanel')}
+function cxSetTab(t){cx.dtab=t;const a=$('#cxPane'),b=$('#dpBasic');if(a)a.style.display=t==='cx'?'':'none';if(b)b.style.display=t==='basic'?'':'none';document.querySelectorAll('.cx-dtabs button').forEach(x=>x.classList.toggle('on',x.dataset.dtab===t))}
+function cxPanel(){const dp=$('#demoPanel');if(dp){let b=$('#cxPanel');if(!b){
+  const basic=document.createElement('div');basic.id='dpBasic';[...dp.childNodes].forEach(n=>basic.appendChild(n));
+  dp.insertAdjacentHTML('beforeend','<div class="cx-dtabs"><button data-dtab="cx">커넥티비티</button><button data-dtab="basic">기본 시나리오</button></div><div id="cxPane"><div id="cxPanel"></div></div>');dp.appendChild(basic);
+  dp.querySelectorAll('.cx-dtabs button').forEach(x=>x.onclick=e=>{e.stopPropagation();cxSetTab(x.dataset.dtab)});
+  b=$('#cxPanel');cxSetTab(cx.dtab||'cx')}
   b.innerHTML=`<div class="dp-t">커넥티비티 대응 v4</div><p class="dp-d">최초 등록은 BLE만 · Wi-Fi 기능에 들어갈 때 CarPlay / 안드로이드 오토 충돌을 해결해요.</p>${cxControls(true)}`}
  const m=$('#cxMdemo');if(m)m.innerHTML=`<b style="font-size:13px">시연: 커넥티비티 대응</b><p class="small muted" style="margin:4px 0 4px">모바일 시연용 · 실제 앱에는 없어요.</p>${cxControls(false)}`;
  $('.device').classList.toggle('cx-and',!isIOS())}
