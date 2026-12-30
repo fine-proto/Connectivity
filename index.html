@@ -4611,6 +4611,7 @@ const css=`
 .device.cx-and{border-radius:46px}.device.cx-and .screen{border-radius:36px}
 .device.cx-and .island{width:16px;height:16px;top:14px;border-radius:50%}
 @media (min-width:760px){.demo-panel{width:300px!important;max-height:836px;overflow:auto}}
+.device.cx-and .hindi{display:none}
 .cx-dtabs{display:flex;gap:0;border-bottom:1px solid var(--line2);margin:-4px 0 16px}
 .cx-dtabs button{flex:1;border:0;background:none;padding:10px 4px;font-size:14px;font-weight:700;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
 .cx-dtabs button.on{color:var(--ink);border-bottom-color:var(--orange)}
@@ -4749,11 +4750,11 @@ function asReturn(){if(cx.and.perm){restoreBase();cxlog('앱 복귀 · 권한 �
 function endPause(){st.wifi=false;cx.paused=false;drawDemo()}
 function okZone(id){return isBB(id)||id==='home'}
 function leaving(target){return st.wifi&&cx.paused&&okZone(cur().id)&&!okZone(target)}
-function endIOSNow(){endPause();toast('CarPlay가 다시 연결됐어요');cxlog("배너 '연결 종료' → 즉시 Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결");
+function endIOSNow(){endPause();toast('CarPlay에 다시 연결합니다');cxlog("배너 '연결 종료' → 즉시 Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결");
  if(isBB(cur().id))_tab('home');else render('fade')}
 function leave(proceed){
- if(isIOS()){modal({title:'블랙박스 연결을 종료할까요?',body:'<div style="text-align:center">종료하면 블루투스가 다시 켜지고<br>CarPlay가 자동으로 연결돼요.<div style="color:var(--orange);font-weight:700;font-size:12px;margin-top:8px">※ 앱을 그냥 닫으면 블루투스가 꺼진 채로 남아<br>CarPlay가 연결되지 않아요</div></div>',cancel:'계속 연결',ok:'연결 종료',onOk:()=>{endPause();proceed();toast('CarPlay가 다시 연결됐어요');cxlog('연결 종료 → Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결 → 진입하려던 화면')},onCancel:()=>cxlog("'계속 연결' → 현재 화면 유지")});cxlog('블랙박스와 관계없는 메뉴로 이동 시도 → 연결 종료 확인 팝업');return}
- endPause();proceed();toast(AA+'가 다시 연결됐어요');cxlog('블랙박스 연결 종료 → 안드로이드 오토 자동 재연결(확인 팝업 없음)')}
+ if(isIOS()){modal({title:'블랙박스 연결을 해제할까요?',body:'<div style="text-align:center">종료하면 블루투스가 다시 켜지고<br>CarPlay가 자동으로 연결돼요.<div style="color:var(--orange);font-weight:700;font-size:12px;margin-top:8px">※ 앱을 그냥 닫으면 블루투스가 꺼진 채로 남아<br>CarPlay가 연결되지 않아요</div></div>',cancel:'계속 연결',ok:'연결 종료',onOk:()=>{endPause();proceed();toast('CarPlay에 다시 연결합니다');cxlog('연결 종료 → Wi-Fi 해제 · 단축어 실행(블루투스 켜기) → CarPlay 재연결 → 진입하려던 화면')},onCancel:()=>cxlog("'계속 연결' → 현재 화면 유지")});cxlog('블랙박스와 관계없는 메뉴로 이동 시도 → 연결 종료 확인 팝업');return}
+ endPause();proceed();toast(AA+'에 다시 연결합니다');cxlog('블랙박스 연결 종료 → 안드로이드 오토 자동 재연결(확인 팝업 없음)')}
 const _go=go;go=function(id,p){if(leaving(id)){leave(()=>_go(id,p));return}_go(id,p)};
 const _back=back;back=function(){const t=stack.length>1?stack[stack.length-2].id:null;if(t&&leaving(t)){leave(()=>_back());return}_back()};
 const _tab=tab;tab=function(id){if(leaving(id)){leave(()=>_tab(id));return}_tab(id)};
