@@ -135,7 +135,7 @@ function scBounce(){cxlog('단축어 설치됨 → 앱이 FineVuCarplay 단축�
  later(()=>{appSwitch('fwd',()=>{stack.push({id:'cxScRun',p:{}});render('fade')});
   later(()=>{appSwitch('back',()=>{restoreBase();spinSheet('블랙박스와 연결하고 있어요','잠시만 기다려 주세요.')});
    cxlog('단축어 실행 완료(블루투스 끔 · CarPlay 일시 해제) → 앱으로 자동 복귀 → CP1 연결 중');
-   later(()=>{cx.paused=true;success()},1100)},1300)},250)}
+   later(()=>{cx.paused=true;success()},1100)},650)},200)}
 function iosTry(n){const s=cx.ios;later(()=>{
  if(!s.carplay){success();return}
  if(s.shortcut){cx.paused=true;cxlog('단축어 자동 실행 → 블루투스 끔 · CarPlay 일시 해제');success();return}
