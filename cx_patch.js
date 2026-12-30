@@ -261,25 +261,24 @@ const _rd=render;render=function(d){_rd(d);
 
 /* ---------- 시나리오 설정 패널 ---------- */
 function tgl(path,label,sub){const [o,k]=path.split('.');return `<div class="cx-row"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><span class="cx-tg ${cx[o][k]?'on':''}" data-cxt="${path}"></span></div>`}
-function cxControls(full){const ios=isIOS(),a=cx.and;
- return `<div class="cx-seg">${[['ios','아이폰 · CarPlay'],['and','안드로이드 · Auto']].map(([k,t])=>`<button data-cxos="${k}" class="${cx.os===k?'on':''}">${t}</button>`).join('')}</div>`+
- (ios?tgl('ios.carplay','무선 CarPlay 연결됨','차에 타면 자동 연결된 상태')+tgl('ios.shortcut','단축어 설치됨','설치돼 있으면 안내 없이 연결')
- :tgl('and.aa','무선 안드로이드 오토 연결됨','차에 타면 자동 연결된 상태')+tgl('and.perm','알림 접근 허용됨','허용돼 있으면 연결 전에 감지 → AP3')+
- `<div class="cx-row"><b>기종</b><div class="cx-seg" style="margin:0;width:140px">${[['galaxy','갤럭시'],['pixel','픽셀 등']].map(([k,t])=>`<button data-cxdev="${k}" class="${a.device===k?'on':''}">${t}</button>`).join('')}</div></div>`+tgl('and.action',"알림에 '연결 해제' 버튼","없거나 실패하면 AP3-1"))+
- `<div class="cx-btns"><button data-cxreset>연결 초기화</button><button data-cxreg>기기 등록 흐름</button></div>`+
- (full?`<div class="small muted" style="margin-top:12px;font-weight:700;color:var(--ink)">동작 기록</div><div class="cx-log" id="cxLog">${cx.log.length?cx.log.join('<br>'):'홈의 녹화 영상 · 라이브뷰 · 설정 · 업데이트를 눌러 보세요.'}</div>`:'')}
+function cxControls(full){const ios=isIOS();
+ return `<div class="cx-seg">${[['ios','카플레이'],['and','안드로이드 오토']].map(([k,t])=>`<button data-cxos="${k}" class="${cx.os===k?'on':''}">${t}</button>`).join('')}</div>`+
+ (ios?tgl('ios.carplay','무선 카플레이 연결','OFF 시 유선 카플레이 또는 카플레이 미사용')+tgl('ios.shortcut','단축어 설치됨')
+ :tgl('and.aa','무선 안드로이드오토 연결','OFF 시 유선 안드로이드오토 또는 안드로이드오토 미사용')+tgl('and.perm','알림 접근 허용됨'))+
+ `<div class="cx-btns" style="grid-template-columns:1fr"><button data-cxreload>시연 초기화</button></div>`}
 function cxSetTab(t){cx.dtab=t;const a=$('#cxPane'),b=$('#dpBasic');if(a)a.style.display=t==='cx'?'':'none';if(b)b.style.display=t==='basic'?'':'none';document.querySelectorAll('.cx-dtabs button').forEach(x=>x.classList.toggle('on',x.dataset.dtab===t))}
 function cxPanel(){const dp=$('#demoPanel');if(dp){let b=$('#cxPanel');if(!b){
   const basic=document.createElement('div');basic.id='dpBasic';[...dp.childNodes].forEach(n=>basic.appendChild(n));
   dp.insertAdjacentHTML('beforeend','<div class="cx-dtabs"><button data-dtab="cx">커넥티비티</button><button data-dtab="basic">기본 시나리오</button></div><div id="cxPane"><div id="cxPanel"></div></div>');dp.appendChild(basic);
   dp.querySelectorAll('.cx-dtabs button').forEach(x=>x.onclick=e=>{e.stopPropagation();cxSetTab(x.dataset.dtab)});
   b=$('#cxPanel');cxSetTab(cx.dtab||'cx')}
-  b.innerHTML=`<div class="dp-t">커넥티비티 대응 v4</div><p class="dp-d">최초 등록은 BLE만 · Wi-Fi 기능에 들어갈 때 CarPlay / 안드로이드 오토 충돌을 해결해요.</p>${cxControls(true)}`}
+  b.innerHTML=`<div class="dp-t">커넥티비티 대응 시나리오</div>${cxControls(true)}`}
  const m=$('#cxMdemo');if(m)m.innerHTML=`<b style="font-size:13px">시연: 커넥티비티 대응</b><p class="small muted" style="margin:4px 0 4px">모바일 시연용 · 실제 앱에는 없어요.</p>${cxControls(false)}`;
  $('.device').classList.toggle('cx-and',!isIOS())}
 function resetConn(){clearT();stopAnim();st.wifi=false;cx.paused=false;cx.pending=null;$('#layer').innerHTML='';drawDemo()}
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-cxt],[data-cxos],[data-cxdev],[data-cxreset],[data-cxreg]');if(!t)return;e.stopPropagation();
+ const t=e.target.closest('[data-cxt],[data-cxos],[data-cxdev],[data-cxreset],[data-cxreg],[data-cxreload]');if(!t)return;e.stopPropagation();
+ if(t.dataset.cxreload!==undefined){location.reload();return}
  if(t.dataset.cxt){const [o,k]=t.dataset.cxt.split('.');cx[o][k]=!cx[o][k];resetConn();cxlog(`설정 변경: ${t.closest('.cx-row').querySelector('b').textContent} ${cx[o][k]?'켬':'끔'}`)}
  else if(t.dataset.cxos){if(cx.os!==t.dataset.cxos){resetConn();cx.os=t.dataset.cxos;stack=[{id:'home'}];render('fade');cxlog('OS 전환: '+(isIOS()?'아이폰':'안드로이드'))}}
  else if(t.dataset.cxdev){cx.and.device=t.dataset.cxdev;resetConn();cxlog('기종: '+(cx.and.device==='galaxy'?'갤럭시':'픽셀 등'))}
