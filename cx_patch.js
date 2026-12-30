@@ -102,7 +102,7 @@ const css=`
 `;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 
-const cx=st.cx={os:'ios',paused:false,pending:null,base:1,timers:[],log:[],guideT:null,step:0,
+const cx=st.cx={os:'and',paused:false,pending:null,base:1,timers:[],log:[],guideT:null,step:0,
  ios:{carplay:true,shortcut:false},and:{aa:true,perm:false,device:'galaxy',action:true}};
 const AA='안드로이드 오토';
 const isIOS=()=>cx.os==='ios';
@@ -263,7 +263,7 @@ const _rd=render;render=function(d){_rd(d);
 /* ---------- 시나리오 설정 패널 ---------- */
 function tgl(path,label,sub){const [o,k]=path.split('.');return `<div class="cx-row"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><span class="cx-tg ${cx[o][k]?'on':''}" data-cxt="${path}"></span></div>`}
 function cxControls(full){const ios=isIOS();
- return `<div class="cx-seg">${[['ios','카플레이'],['and','안드로이드 오토']].map(([k,t])=>`<button data-cxos="${k}" class="${cx.os===k?'on':''}">${t}</button>`).join('')}</div>`+
+ return `<div class="cx-seg">${[['and','안드로이드 오토'],['ios','카플레이']].map(([k,t])=>`<button data-cxos="${k}" class="${cx.os===k?'on':''}">${t}</button>`).join('')}</div>`+
  (ios?tgl('ios.carplay','무선 카플레이 연결','OFF 시 유선 연결 또는 카플레이 미사용')+tgl('ios.shortcut','단축어 설치됨')
  :tgl('and.aa','무선 안드로이드오토 연결','OFF 시 유선 연결 또는 안드로이드오토 미사용')+tgl('and.perm','알림 접근 허용됨'))+
  `<div class="cx-btns" style="grid-template-columns:1fr"><button data-cxreload>시연 초기화</button></div>`}
