@@ -4684,6 +4684,7 @@ const css=`
 .cx-seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--sub);cursor:pointer}
 .cx-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .cx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:12.5px}
+#cxPanel .cx-seg{margin:16px 0 10px}#cxPanel .cx-row{padding:14px 0}#cxPanel .cx-row small{display:block;margin-top:3px;word-break:keep-all}#cxPanel .cx-btns{margin-top:18px}#cxPanel .cx-btns button{padding:11px 4px}
 .cx-row b{font-size:12.5px}.cx-row small{display:block;color:var(--sub);font-size:11px;line-height:15px}
 .cx-tg{width:40px;height:24px;border-radius:12px;background:#D5D9DF;position:relative;flex:none;cursor:pointer;transition:.15s}
 .cx-tg:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
@@ -4870,8 +4871,8 @@ const _rd=render;render=function(d){_rd(d);
 function tgl(path,label,sub){const [o,k]=path.split('.');return `<div class="cx-row"><div><b>${label}</b>${sub?`<small>${sub}</small>`:''}</div><span class="cx-tg ${cx[o][k]?'on':''}" data-cxt="${path}"></span></div>`}
 function cxControls(full){const ios=isIOS();
  return `<div class="cx-seg">${[['ios','카플레이'],['and','안드로이드 오토']].map(([k,t])=>`<button data-cxos="${k}" class="${cx.os===k?'on':''}">${t}</button>`).join('')}</div>`+
- (ios?tgl('ios.carplay','무선 카플레이 연결','OFF 시 유선 카플레이 또는 카플레이 미사용')+tgl('ios.shortcut','단축어 설치됨')
- :tgl('and.aa','무선 안드로이드오토 연결','OFF 시 유선 안드로이드오토 또는 안드로이드오토 미사용')+tgl('and.perm','알림 접근 허용됨'))+
+ (ios?tgl('ios.carplay','무선 카플레이 연결','OFF 시 유선 연결 또는 카플레이 미사용')+tgl('ios.shortcut','단축어 설치됨')
+ :tgl('and.aa','무선 안드로이드오토 연결','OFF 시 유선 연결 또는 안드로이드오토 미사용')+tgl('and.perm','알림 접근 허용됨'))+
  `<div class="cx-btns" style="grid-template-columns:1fr"><button data-cxreload>시연 초기화</button></div>`}
 function cxSetTab(t){cx.dtab=t;const a=$('#cxPane'),b=$('#dpBasic');if(a)a.style.display=t==='cx'?'':'none';if(b)b.style.display=t==='basic'?'':'none';document.querySelectorAll('.cx-dtabs button').forEach(x=>x.classList.toggle('on',x.dataset.dtab===t))}
 function cxPanel(){const dp=$('#demoPanel');if(dp){let b=$('#cxPanel');if(!b){
