@@ -77,7 +77,7 @@ const css=`
 .cx-seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;font-weight:700;font-size:12.5px;color:var(--sub);cursor:pointer}
 .cx-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .cx-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:12.5px}
-#cxPanel .cx-seg{margin:16px 0 10px}#cxPanel .cx-row{padding:14px 0}#cxPanel .cx-row small{display:block;margin-top:3px;word-break:keep-all}#cxPanel .cx-btns{margin-top:18px}#cxPanel .cx-btns button{padding:11px 4px}
+#cxPanel .cx-seg{margin:16px 0 10px}#cxPanel .cx-row{padding:14px 0}#cxPanel .cx-row small{display:block;margin-top:3px;word-break:keep-all;line-height:1.45;min-height:2.9em}#cxPanel .cx-btns{margin-top:18px}#cxPanel .cx-btns button{padding:11px 4px}
 .cx-row b{font-size:12.5px}.cx-row small{display:block;color:var(--sub);font-size:11px;line-height:15px}
 .cx-tg{width:40px;height:24px;border-radius:12px;background:#D5D9DF;position:relative;flex:none;cursor:pointer;transition:.15s}
 .cx-tg:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
